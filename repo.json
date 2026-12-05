@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T10:36:39.299280+00:00",
-  "count": 40,
+  "updatedAt": "2026-12-05T10:38:21.559675+00:00",
+  "count": 41,
   "plugins": [
     {
       "id": "anikoto",
@@ -692,6 +692,23 @@
       "entry": "extensions/tv/4khdhub/plugin.js",
       "icon": "extensions/tv/4khdhub/icon.webp",
       "manifest": "extensions/tv/4khdhub/manifest.json"
+    },
+    {
+      "id": "torrentio",
+      "type": "tv",
+      "name": "Torrentio",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://torrentio.strem.fun",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/tv/torrentio/plugin.js",
+      "icon": "extensions/tv/torrentio/icon.webp",
+      "manifest": "extensions/tv/torrentio/manifest.json"
     },
     {
       "id": "uhd",
