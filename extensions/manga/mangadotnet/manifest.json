@@ -1,0 +1,12 @@
+{
+  "id": "mangadotnet",
+  "name": "MangaDotNet",
+  "type": "manga",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 1,
+  "baseUrl": "https://mangadot.net",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "read"]
+}

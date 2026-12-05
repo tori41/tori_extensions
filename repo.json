@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T08:12:54.253840+00:00",
-  "count": 18,
+  "updatedAt": "2026-12-05T08:39:58.965147+00:00",
+  "count": 19,
   "plugins": [
     {
       "id": "allmanga",
@@ -141,6 +141,23 @@
       "entry": "extensions/manga/mangadex/plugin.js",
       "icon": "extensions/manga/mangadex/icon.webp",
       "manifest": "extensions/manga/mangadex/manifest.json"
+    },
+    {
+      "id": "mangadotnet",
+      "type": "manga",
+      "name": "MangaDotNet",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://mangadot.net",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manga/mangadotnet/plugin.js",
+      "icon": "extensions/manga/mangadotnet/icon.webp",
+      "manifest": "extensions/manga/mangadotnet/manifest.json"
     },
     {
       "id": "mangafire",
