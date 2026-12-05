@@ -1,0 +1,1 @@
+{"baseUrl":"https://hanime.tv","capabilities":["latest","search","info","watch","filter"],"entry":"plugin.js","icon":"icon.webp","id":"hanime","lang":"en","minHostVersion":2,"name":"Hanime","type":"hentai","version":"1.0.0"}

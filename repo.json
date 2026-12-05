@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T11:50:53.309743+00:00",
-  "count": 55,
+  "updatedAt": "2026-12-05T11:54:30.319194+00:00",
+  "count": 56,
   "plugins": [
     {
       "id": "anikoto",
@@ -143,6 +143,24 @@
       "entry": "extensions/hentai/haho/plugin.js",
       "icon": "extensions/hentai/haho/icon.webp",
       "manifest": "extensions/hentai/haho/manifest.json"
+    },
+    {
+      "id": "hanime",
+      "type": "hentai",
+      "name": "Hanime",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://hanime.tv",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch",
+        "filter"
+      ],
+      "entry": "extensions/hentai/hanime/plugin.js",
+      "icon": "extensions/hentai/hanime/icon.webp",
+      "manifest": "extensions/hentai/hanime/manifest.json"
     },
     {
       "id": "hanime1",
