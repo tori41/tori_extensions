@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T13:47:43.968236+00:00",
-  "count": 99,
+  "updatedAt": "2026-12-05T13:51:10.315833+00:00",
+  "count": 97,
   "plugins": [
     {
       "id": "anikoto",
@@ -1674,40 +1674,6 @@
       "entry": "extensions/tv/primevideo/plugin.js",
       "icon": "extensions/tv/primevideo/icon.webp",
       "manifest": "extensions/tv/primevideo/manifest.json"
-    },
-    {
-      "id": "showbox",
-      "type": "tv",
-      "name": "ShowBox",
-      "lang": "en",
-      "version": "1.0.0",
-      "baseUrl": "https://www.febbox.com",
-      "capabilities": [
-        "latest",
-        "search",
-        "info",
-        "watch"
-      ],
-      "entry": "extensions/tv/showbox/plugin.js",
-      "icon": "extensions/tv/showbox/icon.webp",
-      "manifest": "extensions/tv/showbox/manifest.json"
-    },
-    {
-      "id": "superstream",
-      "type": "tv",
-      "name": "SuperStream",
-      "lang": "en",
-      "version": "1.0.0",
-      "baseUrl": "https://www.febbox.com",
-      "capabilities": [
-        "latest",
-        "search",
-        "info",
-        "watch"
-      ],
-      "entry": "extensions/tv/superstream/plugin.js",
-      "icon": "extensions/tv/superstream/icon.webp",
-      "manifest": "extensions/tv/superstream/manifest.json"
     },
     {
       "id": "torrentio",
