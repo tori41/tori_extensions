@@ -1,0 +1,12 @@
+{
+  "id": "mangahub",
+  "name": "MangaHub",
+  "type": "manga",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 1,
+  "baseUrl": "https://mangahub.io",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "read", "filter"]
+}

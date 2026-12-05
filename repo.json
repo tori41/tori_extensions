@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T08:05:15.593847+00:00",
-  "count": 15,
+  "updatedAt": "2026-12-05T08:08:38.187730+00:00",
+  "count": 16,
   "plugins": [
     {
       "id": "allmanga",
@@ -122,6 +122,24 @@
       "entry": "extensions/manga/mangafire/plugin.js",
       "icon": "extensions/manga/mangafire/",
       "manifest": "extensions/manga/mangafire/manifest.json"
+    },
+    {
+      "id": "mangahub",
+      "type": "manga",
+      "name": "MangaHub",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://mangahub.io",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter"
+      ],
+      "entry": "extensions/manga/mangahub/plugin.js",
+      "icon": "extensions/manga/mangahub/icon.webp",
+      "manifest": "extensions/manga/mangahub/manifest.json"
     },
     {
       "id": "mangakatana",
