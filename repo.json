@@ -1,7 +1,26 @@
 {
-  "updatedAt": "2026-12-05T09:53:26.225200+00:00",
+  "updatedAt": "2026-12-05T10:09:54.219041+00:00",
   "count": 32,
   "plugins": [
+    {
+      "id": "anikoto",
+      "type": "anime",
+      "name": "Anikoto",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://anikototv.to",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/anime/anikoto/plugin.js",
+      "icon": "extensions/anime/anikoto/icon.webp",
+      "manifest": "extensions/anime/anikoto/manifest.json"
+    },
     {
       "id": "allmanga",
       "type": "manga",
