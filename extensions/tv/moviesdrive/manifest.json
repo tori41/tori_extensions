@@ -1,0 +1,12 @@
+{
+  "id": "moviesdrive",
+  "name": "MoviesDrive",
+  "type": "tv",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 2,
+  "baseUrl": "https://new2.moviesdrive.christmas",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "watch"]
+}

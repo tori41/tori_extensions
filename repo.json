@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T10:49:25.649000+00:00",
-  "count": 43,
+  "updatedAt": "2026-12-05T11:01:24.888305+00:00",
+  "count": 44,
   "plugins": [
     {
       "id": "anikoto",
@@ -692,6 +692,23 @@
       "entry": "extensions/tv/4khdhub/plugin.js",
       "icon": "extensions/tv/4khdhub/icon.webp",
       "manifest": "extensions/tv/4khdhub/manifest.json"
+    },
+    {
+      "id": "moviesdrive",
+      "type": "tv",
+      "name": "MoviesDrive",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://new2.moviesdrive.christmas",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/tv/moviesdrive/plugin.js",
+      "icon": "extensions/tv/moviesdrive/icon.webp",
+      "manifest": "extensions/tv/moviesdrive/manifest.json"
     },
     {
       "id": "showbox",
