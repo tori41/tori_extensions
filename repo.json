@@ -1,0 +1,23 @@
+{
+  "updatedAt": "2026-12-05T06:34:19.201861+00:00",
+  "count": 1,
+  "plugins": [
+    {
+      "id": "mangapill",
+      "type": "manga",
+      "name": "Mangapill",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://mangapill.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manga/mangapill/plugin.js",
+      "icon": "extensions/manga/mangapill/icon.webp",
+      "manifest": "extensions/manga/mangapill/manifest.json"
+    }
+  ]
+}
