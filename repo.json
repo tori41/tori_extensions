@@ -1,24 +1,7 @@
 {
-  "updatedAt": "2026-12-05T07:51:59.244123+00:00",
-  "count": 12,
+  "updatedAt": "2026-12-05T07:54:10.097750+00:00",
+  "count": 10,
   "plugins": [
-    {
-      "id": "bato",
-      "type": "manga",
-      "name": "Bato",
-      "lang": "en",
-      "version": "1.0.0",
-      "baseUrl": "https://bato.to",
-      "capabilities": [
-        "latest",
-        "search",
-        "info",
-        "read"
-      ],
-      "entry": "extensions/manga/bato/plugin.js",
-      "icon": "extensions/manga/bato/icon.webp",
-      "manifest": "extensions/manga/bato/manifest.json"
-    },
     {
       "id": "demonicscans",
       "type": "manga",
@@ -190,23 +173,6 @@
       "entry": "extensions/manga/manhuaus/plugin.js",
       "icon": "extensions/manga/manhuaus/icon.webp",
       "manifest": "extensions/manga/manhuaus/manifest.json"
-    },
-    {
-      "id": "taadd",
-      "type": "manga",
-      "name": "Taadd",
-      "lang": "en",
-      "version": "1.0.0",
-      "baseUrl": "https://www.taadd.com",
-      "capabilities": [
-        "latest",
-        "search",
-        "info",
-        "read"
-      ],
-      "entry": "extensions/manga/taadd/plugin.js",
-      "icon": "extensions/manga/taadd/icon.webp",
-      "manifest": "extensions/manga/taadd/manifest.json"
     }
   ]
 }
