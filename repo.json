@@ -1,7 +1,24 @@
 {
-  "updatedAt": "2026-12-05T06:37:43.100451+00:00",
-  "count": 1,
+  "updatedAt": "2026-12-05T07:23:13.055265+00:00",
+  "count": 2,
   "plugins": [
+    {
+      "id": "mangabuddy",
+      "type": "manga",
+      "name": "MangaK",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://mangak.io",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manga/mangabuddy/plugin.js",
+      "icon": "extensions/manga/mangabuddy/icon.webp",
+      "manifest": "extensions/manga/mangabuddy/manifest.json"
+    },
     {
       "id": "mangapill",
       "type": "manga",

@@ -1,0 +1,12 @@
+{
+  "id": "mangabuddy",
+  "name": "MangaK",
+  "type": "manga",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 1,
+  "baseUrl": "https://mangak.io",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "read"]
+}
