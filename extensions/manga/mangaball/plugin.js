@@ -87,6 +87,7 @@ function mbMapSearchItem(item) {
 
 function mbSearchFetch(url) {
   var body = http.get(url);
+  if (!body) return [];
   var data = JSON.parse(body);
   var out = [];
   var items = (data && data.data) || [];
@@ -116,6 +117,7 @@ function search(query, page) {
 
 function mbTitleDetail(slug) {
   var body = http.get(API_URL + "/title/detail/" + encodeURIComponent(slug));
+  if (!body) return {};
   var data = JSON.parse(body);
   return (data && data.data) || {};
 }
@@ -179,6 +181,7 @@ function read(chId, slug) {
   var pageUrl = BASE_URL + "/chapter-detail/" + chapterId;
   var out = { source: SOURCE_ID, url: pageUrl, ch: "", slug: slug, title: "", prev: null, next: null, read: [] };
   var body = http.get(API_URL + "/chapter-detail?chapter_id=" + utils.encode(chapterId));
+  if (!body) return out;
   var data = JSON.parse(body);
   var ch = (data && data.data && data.data.chapter) || {};
   var titleId = ((ch.title_id) || "").trim();
@@ -272,6 +275,7 @@ function mbChaptersFull(titleId) {
 
 function mbTitleDetailById(titleId) {
   var body = http.get(API_URL + "/title/detail/" + encodeURIComponent(titleId));
+  if (!body) return {};
   var data = JSON.parse(body);
   return (data && data.data) || {};
 }

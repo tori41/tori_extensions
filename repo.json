@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T07:36:13.453134+00:00",
-  "count": 7,
+  "updatedAt": "2026-12-05T07:42:59.990448+00:00",
+  "count": 8,
   "plugins": [
     {
       "id": "bato",
@@ -88,6 +88,23 @@
       "entry": "extensions/manga/mangakatana/plugin.js",
       "icon": "extensions/manga/mangakatana/icon.webp",
       "manifest": "extensions/manga/mangakatana/manifest.json"
+    },
+    {
+      "id": "manganato",
+      "type": "manga",
+      "name": "Manganato",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://www.manganato.gg",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manga/manganato/plugin.js",
+      "icon": "extensions/manga/manganato/icon.webp",
+      "manifest": "extensions/manga/manganato/manifest.json"
     },
     {
       "id": "mangapill",

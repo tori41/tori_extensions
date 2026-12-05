@@ -11,6 +11,7 @@ function mbHeaders() {
 }
 
 function mbNextData(html) {
+  if (!html) return null;
   var $ = load(html);
   var raw = $("script#__NEXT_DATA__").text();
   if (!raw) return null;
@@ -45,6 +46,7 @@ function search(query, page) {
   var q = (query || "").split(" ").join("+");
   var p = page || "1";
   var body = http.get(API_URL + "/titles/search?page=" + p + "&limit=15&q=" + q, mbHeaders());
+  if (!body) return [];
   var data = JSON.parse(body);
   var out = [];
   var items = (data && data.data && data.data.items) || [];
@@ -102,6 +104,7 @@ function info(slug) {
 function mbChapters(cv, id) {
   if (!id) return [];
   var body = http.get(API_URL + "/titles/" + id + "/chapters?cv=" + cv, mbHeaders());
+  if (!body) return [];
   var data = JSON.parse(body);
   var out = [];
   var list = (data && data.data && data.data.chapters) || [];
