@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T07:55:18.494524+00:00",
-  "count": 11,
+  "updatedAt": "2026-12-05T07:57:23.436014+00:00",
+  "count": 12,
   "plugins": [
     {
       "id": "comickfun",
@@ -190,6 +190,23 @@
       "entry": "extensions/manga/manhuaus/plugin.js",
       "icon": "extensions/manga/manhuaus/icon.webp",
       "manifest": "extensions/manga/manhuaus/manifest.json"
+    },
+    {
+      "id": "readcomiconline",
+      "type": "manga",
+      "name": "Read Comic Online",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://rcostation.xyz",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manga/readcomiconline/plugin.js",
+      "icon": "extensions/manga/readcomiconline/icon.webp",
+      "manifest": "extensions/manga/readcomiconline/manifest.json"
     }
   ]
 }
