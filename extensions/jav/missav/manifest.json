@@ -1,1 +1,1 @@
-{"baseUrl":"https://missav.live","capabilities":["latest","search","info","watch","filter"],"entry":"plugin.js","icon":"icon.webp","id":"missav","lang":"en","minHostVersion":2,"name":"Miss Av","type":"jav","version":"1.0.0"}
+{"baseUrl":"https://missav.live","capabilities":["latest","search","info","watch","filter", "filterValues"],"entry":"plugin.js","icon":"icon.webp","id":"missav","lang":"en","minHostVersion":2,"name":"Miss Av","type":"jav","version":"1.0.0"}

@@ -1,1 +1,1 @@
-{"baseUrl":"https://jav.guru","capabilities":["latest","search","info","watch","filter"],"entry":"plugin.js","icon":"icon.webp","id":"javguru","lang":"en","minHostVersion":2,"name":"Jav Guru","type":"jav","version":"1.0.0"}
+{"baseUrl":"https://jav.guru","capabilities":["latest","search","info","watch","filter", "filterValues"],"entry":"plugin.js","icon":"icon.webp","id":"javguru","lang":"en","minHostVersion":2,"name":"Jav Guru","type":"jav","version":"1.0.0"}

@@ -8,5 +8,5 @@
   "baseUrl": "https://mangadex.org",
   "entry": "plugin.js",
   "icon": "icon.webp",
-  "capabilities": ["latest", "search", "info", "read", "filter"]
+  "capabilities": ["latest", "search", "info", "read", "filter", "filterValues"]
 }

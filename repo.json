@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T13:22:36.785819+00:00",
+  "updatedAt": "2026-12-05T13:47:43.968236+00:00",
   "count": 99,
   "plugins": [
     {
@@ -156,7 +156,8 @@
         "search",
         "info",
         "read",
-        "filter"
+        "filter",
+        "filterValues"
       ],
       "entry": "extensions/douj/9hentai/plugin.js",
       "icon": "extensions/douj/9hentai/icon.webp",
@@ -191,7 +192,8 @@
         "search",
         "info",
         "read",
-        "filter"
+        "filter",
+        "filterValues"
       ],
       "entry": "extensions/douj/cin/plugin.js",
       "icon": "extensions/douj/cin/icon.webp",
@@ -296,7 +298,8 @@
         "search",
         "info",
         "read",
-        "filter"
+        "filter",
+        "filterValues"
       ],
       "entry": "extensions/douj/ehentai/plugin.js",
       "icon": "extensions/douj/ehentai/icon.webp",
@@ -314,7 +317,8 @@
         "search",
         "info",
         "read",
-        "filter"
+        "filter",
+        "filterValues"
       ],
       "entry": "extensions/douj/hdoujin/plugin.js",
       "icon": "extensions/douj/hdoujin/icon.webp",
@@ -350,7 +354,8 @@
         "search",
         "info",
         "read",
-        "filter"
+        "filter",
+        "filterValues"
       ],
       "entry": "extensions/douj/hentaicity/plugin.js",
       "icon": "extensions/douj/hentaicity/icon.webp",
@@ -696,7 +701,8 @@
         "search",
         "info",
         "watch",
-        "filter"
+        "filter",
+        "filterValues"
       ],
       "entry": "extensions/hentai/hanime/plugin.js",
       "icon": "extensions/hentai/hanime/icon.webp",
@@ -816,7 +822,8 @@
         "search",
         "info",
         "watch",
-        "filter"
+        "filter",
+        "filterValues"
       ],
       "entry": "extensions/hentai/oppai/plugin.js",
       "icon": "extensions/hentai/oppai/icon.webp",
@@ -851,7 +858,8 @@
         "search",
         "info",
         "watch",
-        "filter"
+        "filter",
+        "filterValues"
       ],
       "entry": "extensions/jav/javguru/plugin.js",
       "icon": "extensions/jav/javguru/icon.webp",
@@ -886,7 +894,8 @@
         "search",
         "info",
         "watch",
-        "filter"
+        "filter",
+        "filterValues"
       ],
       "entry": "extensions/jav/missav/plugin.js",
       "icon": "extensions/jav/missav/icon.webp",
@@ -972,7 +981,8 @@
         "search",
         "info",
         "read",
-        "filter"
+        "filter",
+        "filterValues"
       ],
       "entry": "extensions/manga/asuracomic/plugin.js",
       "icon": "extensions/manga/asuracomic/icon.webp",
@@ -1042,6 +1052,7 @@
         "info",
         "read",
         "filter",
+        "filterValues",
         "chapters"
       ],
       "entry": "extensions/manga/mangaball/plugin.js",
@@ -1077,7 +1088,8 @@
         "search",
         "info",
         "read",
-        "filter"
+        "filter",
+        "filterValues"
       ],
       "entry": "extensions/manga/mangadex/plugin.js",
       "icon": "extensions/manga/mangadex/icon.webp",
@@ -1112,7 +1124,8 @@
         "search",
         "info",
         "read",
-        "filter"
+        "filter",
+        "filterValues"
       ],
       "entry": "extensions/manga/mangahub/plugin.js",
       "icon": "extensions/manga/mangahub/icon.webp",

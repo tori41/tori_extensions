@@ -8,5 +8,5 @@
   "baseUrl": "https://mangaball.net",
   "entry": "plugin.js",
   "icon": "icon.webp",
-  "capabilities": ["latest", "search", "info", "read", "filter", "chapters"]
+  "capabilities": ["latest", "search", "info", "read", "filter", "filterValues", "chapters"]
 }
