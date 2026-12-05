@@ -59,10 +59,10 @@ function info(slug) {
       data.desc = (el.find("div.moreinfo").nextFiltered("p").text() || "").trim();
     } catch (e) { data.desc = ""; }
     data.year = el.find("span:contains('Release')").parent().next().text() || "";
-    el.find("span:contains('Author')").parent().next().childrenFiltered("a").each(function (j, s) {
+    el.find("span:contains('Author')").parent().next().children("a").each(function (j, s) {
       data.artists.push({ name: s.text() || "", slug: s.text() || "" });
     });
-    el.find("span:contains('Genre')").parent().next().childrenFiltered("a").each(function (j, s) {
+    el.find("span:contains('Genre')").parent().next().children("a").each(function (j, s) {
       data.tags.push({ name: s.text() || "", slug: s.text() || "" });
     });
     el.find("div#chapterslist a").each(function (j, s) {
