@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T10:19:31.734724+00:00",
-  "count": 35,
+  "updatedAt": "2026-12-05T10:23:06.888260+00:00",
+  "count": 37,
   "plugins": [
     {
       "id": "anikoto",
@@ -73,6 +73,40 @@
       "entry": "extensions/anime/miruro/plugin.js",
       "icon": "extensions/anime/miruro/icon.webp",
       "manifest": "extensions/anime/miruro/manifest.json"
+    },
+    {
+      "id": "seadex",
+      "type": "anime",
+      "name": "SeaDex",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://releases.moe",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/anime/seadex/plugin.js",
+      "icon": "extensions/anime/seadex/icon.webp",
+      "manifest": "extensions/anime/seadex/manifest.json"
+    },
+    {
+      "id": "torrentio",
+      "type": "anime",
+      "name": "Torrentio",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://torrentio.strem.fun",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/anime/torrentio/plugin.js",
+      "icon": "extensions/anime/torrentio/icon.webp",
+      "manifest": "extensions/anime/torrentio/manifest.json"
     },
     {
       "id": "allmanga",
