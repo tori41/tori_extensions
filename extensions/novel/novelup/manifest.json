@@ -1,0 +1,12 @@
+{
+  "id": "novelup",
+  "name": "Novel Update",
+  "type": "novel",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 2,
+  "baseUrl": "https://www.novelupdates.com",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "read", "chapters", "filter", "filterValues"]
+}
