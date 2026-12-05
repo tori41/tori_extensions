@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T08:08:38.187730+00:00",
-  "count": 16,
+  "updatedAt": "2026-12-05T08:10:43.041238+00:00",
+  "count": 17,
   "plugins": [
     {
       "id": "allmanga",
@@ -105,6 +105,24 @@
       "entry": "extensions/manga/mangabuddy/plugin.js",
       "icon": "extensions/manga/mangabuddy/icon.webp",
       "manifest": "extensions/manga/mangabuddy/manifest.json"
+    },
+    {
+      "id": "mangadex",
+      "type": "manga",
+      "name": "MangaDex",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://mangadex.org",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter"
+      ],
+      "entry": "extensions/manga/mangadex/plugin.js",
+      "icon": "extensions/manga/mangadex/icon.webp",
+      "manifest": "extensions/manga/mangadex/manifest.json"
     },
     {
       "id": "mangafire",

@@ -1,0 +1,12 @@
+{
+  "id": "mangadex",
+  "name": "MangaDex",
+  "type": "manga",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 1,
+  "baseUrl": "https://mangadex.org",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "read", "filter"]
+}
