@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T07:57:23.436014+00:00",
-  "count": 12,
+  "updatedAt": "2026-12-05T07:59:19.446716+00:00",
+  "count": 13,
   "plugins": [
     {
       "id": "comickfun",
@@ -71,6 +71,23 @@
       "entry": "extensions/manga/mangabuddy/plugin.js",
       "icon": "extensions/manga/mangabuddy/icon.webp",
       "manifest": "extensions/manga/mangabuddy/manifest.json"
+    },
+    {
+      "id": "mangafire",
+      "type": "manga",
+      "name": "MangaFire",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://mangafire.to",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manga/mangafire/plugin.js",
+      "icon": "extensions/manga/mangafire/",
+      "manifest": "extensions/manga/mangafire/manifest.json"
     },
     {
       "id": "mangakatana",

@@ -1,0 +1,12 @@
+{
+  "id": "mangafire",
+  "name": "MangaFire",
+  "type": "manga",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 1,
+  "baseUrl": "https://mangafire.to",
+  "entry": "plugin.js",
+  "icon": "",
+  "capabilities": ["latest", "search", "info", "read"]
+}
