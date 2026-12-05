@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T11:30:23.218354+00:00",
-  "count": 47,
+  "updatedAt": "2026-12-05T11:45:42.567111+00:00",
+  "count": 51,
   "plugins": [
     {
       "id": "anikoto",
@@ -126,6 +126,74 @@
       "entry": "extensions/anime/torrentio/plugin.js",
       "icon": "extensions/anime/torrentio/icon.webp",
       "manifest": "extensions/anime/torrentio/manifest.json"
+    },
+    {
+      "id": "haho",
+      "type": "hentai",
+      "name": "Haho",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://haho.moe",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/hentai/haho/plugin.js",
+      "icon": "extensions/hentai/haho/icon.webp",
+      "manifest": "extensions/hentai/haho/manifest.json"
+    },
+    {
+      "id": "hentaibros",
+      "type": "hentai",
+      "name": "HentaiBros",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://hentaibros.net",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/hentai/hentaibros/plugin.js",
+      "icon": "extensions/hentai/hentaibros/icon.webp",
+      "manifest": "extensions/hentai/hentaibros/manifest.json"
+    },
+    {
+      "id": "hentaicity",
+      "type": "hentai",
+      "name": "Hentai City",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://www.hentaicity.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/hentai/hentaicity/plugin.js",
+      "icon": "extensions/hentai/hentaicity/icon.webp",
+      "manifest": "extensions/hentai/hentaicity/manifest.json"
+    },
+    {
+      "id": "xanime",
+      "type": "hentai",
+      "name": "Xanime Porn",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://xanimeporn.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/hentai/xanime/plugin.js",
+      "icon": "extensions/hentai/xanime/icon.webp",
+      "manifest": "extensions/hentai/xanime/manifest.json"
     },
     {
       "id": "allmanga",
