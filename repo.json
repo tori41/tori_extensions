@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T10:45:11.170951+00:00",
-  "count": 42,
+  "updatedAt": "2026-12-05T10:49:25.649000+00:00",
+  "count": 43,
   "plugins": [
     {
       "id": "anikoto",
@@ -692,6 +692,23 @@
       "entry": "extensions/tv/4khdhub/plugin.js",
       "icon": "extensions/tv/4khdhub/icon.webp",
       "manifest": "extensions/tv/4khdhub/manifest.json"
+    },
+    {
+      "id": "showbox",
+      "type": "tv",
+      "name": "ShowBox",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://www.febbox.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/tv/showbox/plugin.js",
+      "icon": "extensions/tv/showbox/icon.webp",
+      "manifest": "extensions/tv/showbox/manifest.json"
     },
     {
       "id": "superstream",
