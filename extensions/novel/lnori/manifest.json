@@ -1,0 +1,12 @@
+{
+  "id": "lnori",
+  "name": "Lnori",
+  "type": "novel",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 2,
+  "baseUrl": "https://lnori.com",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "read"]
+}

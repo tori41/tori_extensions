@@ -1,0 +1,12 @@
+{
+  "id": "novelbuddy",
+  "name": "Novel Buddy",
+  "type": "novel",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 2,
+  "baseUrl": "https://novelbuddy.me",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "read", "filter", "filterValues"]
+}

@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T09:12:30.295570+00:00",
-  "count": 23,
+  "updatedAt": "2026-12-05T09:34:54.850037+00:00",
+  "count": 26,
   "plugins": [
     {
       "id": "allmanga",
@@ -367,6 +367,42 @@
       "manifest": "extensions/novel/freewebnovel/manifest.json"
     },
     {
+      "id": "lnori",
+      "type": "novel",
+      "name": "Lnori",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://lnori.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/novel/lnori/plugin.js",
+      "icon": "extensions/novel/lnori/icon.webp",
+      "manifest": "extensions/novel/lnori/manifest.json"
+    },
+    {
+      "id": "novelbuddy",
+      "type": "novel",
+      "name": "Novel Buddy",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://novelbuddy.me",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/novel/novelbuddy/plugin.js",
+      "icon": "extensions/novel/novelbuddy/icon.webp",
+      "manifest": "extensions/novel/novelbuddy/manifest.json"
+    },
+    {
       "id": "novelcool",
       "type": "novel",
       "name": "Novel Cool",
@@ -382,6 +418,23 @@
       "entry": "extensions/novel/novelcool/plugin.js",
       "icon": "extensions/novel/novelcool/icon.webp",
       "manifest": "extensions/novel/novelcool/manifest.json"
+    },
+    {
+      "id": "novelight",
+      "type": "novel",
+      "name": "Novelight",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://novelight.net",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/novel/novelight/plugin.js",
+      "icon": "extensions/novel/novelight/icon.webp",
+      "manifest": "extensions/novel/novelight/manifest.json"
     },
     {
       "id": "wuxia",
