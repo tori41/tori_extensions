@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T11:54:30.319194+00:00",
-  "count": 56,
+  "updatedAt": "2026-12-05T12:00:20.930804+00:00",
+  "count": 57,
   "plugins": [
     {
       "id": "anikoto",
@@ -229,6 +229,23 @@
       "entry": "extensions/hentai/hentaicity/plugin.js",
       "icon": "extensions/hentai/hentaicity/icon.webp",
       "manifest": "extensions/hentai/hentaicity/manifest.json"
+    },
+    {
+      "id": "hentaidb",
+      "type": "hentai",
+      "name": "HentaiDB",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://hentaidb.xyz",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/hentai/hentaidb/plugin.js",
+      "icon": "extensions/hentai/hentaidb/icon.webp",
+      "manifest": "extensions/hentai/hentaidb/manifest.json"
     },
     {
       "id": "hstream",
