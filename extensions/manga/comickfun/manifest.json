@@ -1,0 +1,12 @@
+{
+  "id": "comickfun",
+  "name": "ComickFun",
+  "type": "manga",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 1,
+  "baseUrl": "https://comick.io/home2",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "read"]
+}

@@ -1,7 +1,24 @@
 {
-  "updatedAt": "2026-12-05T07:54:10.097750+00:00",
-  "count": 10,
+  "updatedAt": "2026-12-05T07:55:18.494524+00:00",
+  "count": 11,
   "plugins": [
+    {
+      "id": "comickfun",
+      "type": "manga",
+      "name": "ComickFun",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://comick.io/home2",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manga/comickfun/plugin.js",
+      "icon": "extensions/manga/comickfun/icon.webp",
+      "manifest": "extensions/manga/comickfun/manifest.json"
+    },
     {
       "id": "demonicscans",
       "type": "manga",
