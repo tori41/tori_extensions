@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T12:20:53.149522+00:00",
-  "count": 67,
+  "updatedAt": "2026-12-05T12:27:52.106171+00:00",
+  "count": 69,
   "plugins": [
     {
       "id": "anikoto",
@@ -300,6 +300,24 @@
       "manifest": "extensions/hentai/xanime/manifest.json"
     },
     {
+      "id": "javguru",
+      "type": "jav",
+      "name": "Jav Guru",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://jav.guru",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch",
+        "filter"
+      ],
+      "entry": "extensions/jav/javguru/plugin.js",
+      "icon": "extensions/jav/javguru/icon.webp",
+      "manifest": "extensions/jav/javguru/manifest.json"
+    },
+    {
       "id": "koreanpornmovie",
       "type": "jav",
       "name": "Korean Porn Movie",
@@ -315,6 +333,24 @@
       "entry": "extensions/jav/koreanpornmovie/plugin.js",
       "icon": "extensions/jav/koreanpornmovie/icon.webp",
       "manifest": "extensions/jav/koreanpornmovie/manifest.json"
+    },
+    {
+      "id": "missav",
+      "type": "jav",
+      "name": "Miss Av",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://missav.live",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch",
+        "filter"
+      ],
+      "entry": "extensions/jav/missav/plugin.js",
+      "icon": "extensions/jav/missav/icon.webp",
+      "manifest": "extensions/jav/missav/manifest.json"
     },
     {
       "id": "projectjav",
