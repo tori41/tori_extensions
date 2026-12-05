@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T07:30:11.326538+00:00",
-  "count": 5,
+  "updatedAt": "2026-12-05T07:36:13.453134+00:00",
+  "count": 7,
   "plugins": [
     {
       "id": "bato",
@@ -73,6 +73,23 @@
       "manifest": "extensions/manga/mangabuddy/manifest.json"
     },
     {
+      "id": "mangakatana",
+      "type": "manga",
+      "name": "Manga Katana",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://mangakatana.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manga/mangakatana/plugin.js",
+      "icon": "extensions/manga/mangakatana/icon.webp",
+      "manifest": "extensions/manga/mangakatana/manifest.json"
+    },
+    {
       "id": "mangapill",
       "type": "manga",
       "name": "Mangapill",
@@ -88,6 +105,23 @@
       "entry": "extensions/manga/mangapill/plugin.js",
       "icon": "extensions/manga/mangapill/icon.webp",
       "manifest": "extensions/manga/mangapill/manifest.json"
+    },
+    {
+      "id": "manhuaplus",
+      "type": "manga",
+      "name": "Manhua Plus",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://manhuaplus.org",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manga/manhuaplus/plugin.js",
+      "icon": "extensions/manga/manhuaplus/icon.webp",
+      "manifest": "extensions/manga/manhuaplus/manifest.json"
     }
   ]
 }
