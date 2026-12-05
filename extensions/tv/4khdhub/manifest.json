@@ -1,0 +1,12 @@
+{
+  "id": "4khdhub",
+  "name": "4kHdHub",
+  "type": "tv",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 2,
+  "baseUrl": "https://4khdhub.link",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "watch"]
+}

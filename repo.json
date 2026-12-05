@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T10:26:02.436309+00:00",
-  "count": 38,
+  "updatedAt": "2026-12-05T10:30:47.699461+00:00",
+  "count": 39,
   "plugins": [
     {
       "id": "anikoto",
@@ -675,6 +675,23 @@
       "entry": "extensions/novel/wuxia/plugin.js",
       "icon": "extensions/novel/wuxia/icon.webp",
       "manifest": "extensions/novel/wuxia/manifest.json"
+    },
+    {
+      "id": "4khdhub",
+      "type": "tv",
+      "name": "4kHdHub",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://4khdhub.link",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/tv/4khdhub/plugin.js",
+      "icon": "extensions/tv/4khdhub/icon.webp",
+      "manifest": "extensions/tv/4khdhub/manifest.json"
     }
   ]
 }

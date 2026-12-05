@@ -44,7 +44,7 @@ function apRelativeDate(dateStr) {
   }
   if (hours < 48) return future ? "tomorrow" : "yesterday";
   if (hours < 24 * 30) {
-    var d = Math.floor(hours / (24 * 30));
+    var d = Math.floor(hours / 24);
     if (future) return d === 1 ? "in 1 day" : "in " + d + " days";
     return d === 1 ? "1 day ago" : d + " days ago";
   }
