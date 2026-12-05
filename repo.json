@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T08:03:27.537051+00:00",
-  "count": 14,
+  "updatedAt": "2026-12-05T08:05:15.593847+00:00",
+  "count": 15,
   "plugins": [
     {
       "id": "allmanga",
@@ -35,6 +35,23 @@
       "entry": "extensions/manga/comickfun/plugin.js",
       "icon": "extensions/manga/comickfun/icon.webp",
       "manifest": "extensions/manga/comickfun/manifest.json"
+    },
+    {
+      "id": "comix",
+      "type": "manga",
+      "name": "Comix",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://comix.to",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manga/comix/plugin.js",
+      "icon": "extensions/manga/comix/icon.webp",
+      "manifest": "extensions/manga/comix/manifest.json"
     },
     {
       "id": "demonicscans",
