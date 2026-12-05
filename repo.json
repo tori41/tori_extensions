@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T07:47:47.308352+00:00",
-  "count": 11,
+  "updatedAt": "2026-12-05T07:51:59.244123+00:00",
+  "count": 12,
   "plugins": [
     {
       "id": "bato",
@@ -122,6 +122,23 @@
       "entry": "extensions/manga/mangapill/plugin.js",
       "icon": "extensions/manga/mangapill/icon.webp",
       "manifest": "extensions/manga/mangapill/manifest.json"
+    },
+    {
+      "id": "mangasee",
+      "type": "manga",
+      "name": "Weeb Central",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://weebcentral.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manga/mangasee/plugin.js",
+      "icon": "extensions/manga/mangasee/icon.webp",
+      "manifest": "extensions/manga/mangasee/manifest.json"
     },
     {
       "id": "mangataro",
