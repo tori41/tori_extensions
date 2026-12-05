@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T10:30:47.699461+00:00",
-  "count": 39,
+  "updatedAt": "2026-12-05T10:36:39.299280+00:00",
+  "count": 40,
   "plugins": [
     {
       "id": "anikoto",
@@ -692,6 +692,23 @@
       "entry": "extensions/tv/4khdhub/plugin.js",
       "icon": "extensions/tv/4khdhub/icon.webp",
       "manifest": "extensions/tv/4khdhub/manifest.json"
+    },
+    {
+      "id": "uhd",
+      "type": "tv",
+      "name": "UhdMovies",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://uhdmovies.autos",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/tv/uhd/plugin.js",
+      "icon": "extensions/tv/uhd/icon.webp",
+      "manifest": "extensions/tv/uhd/manifest.json"
     }
   ]
 }
