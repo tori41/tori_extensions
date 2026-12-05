@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T08:39:58.965147+00:00",
-  "count": 19,
+  "updatedAt": "2026-12-05T08:47:29.696680+00:00",
+  "count": 20,
   "plugins": [
     {
       "id": "allmanga",
@@ -329,6 +329,25 @@
       "entry": "extensions/manga/readcomiconline/plugin.js",
       "icon": "extensions/manga/readcomiconline/icon.webp",
       "manifest": "extensions/manga/readcomiconline/manifest.json"
+    },
+    {
+      "id": "chikari",
+      "type": "novel",
+      "name": "Chikari",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://chikari.moe",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/novel/chikari/plugin.js",
+      "icon": "extensions/novel/chikari/icon.webp",
+      "manifest": "extensions/novel/chikari/manifest.json"
     }
   ]
 }

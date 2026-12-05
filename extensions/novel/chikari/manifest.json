@@ -1,0 +1,12 @@
+{
+  "id": "chikari",
+  "name": "Chikari",
+  "type": "novel",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 2,
+  "baseUrl": "https://chikari.moe",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "read", "filter", "filterValues"]
+}
