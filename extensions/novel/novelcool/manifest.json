@@ -1,0 +1,12 @@
+{
+  "id": "novelcool",
+  "name": "Novel Cool",
+  "type": "novel",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 2,
+  "baseUrl": "https://www.novelcool.com",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "read"]
+}

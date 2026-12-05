@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T08:48:49.722766+00:00",
-  "count": 21,
+  "updatedAt": "2026-12-05T09:12:30.295570+00:00",
+  "count": 23,
   "plugins": [
     {
       "id": "allmanga",
@@ -365,6 +365,40 @@
       "entry": "extensions/novel/freewebnovel/plugin.js",
       "icon": "extensions/novel/freewebnovel/icon.webp",
       "manifest": "extensions/novel/freewebnovel/manifest.json"
+    },
+    {
+      "id": "novelcool",
+      "type": "novel",
+      "name": "Novel Cool",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://www.novelcool.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/novel/novelcool/plugin.js",
+      "icon": "extensions/novel/novelcool/icon.webp",
+      "manifest": "extensions/novel/novelcool/manifest.json"
+    },
+    {
+      "id": "wuxia",
+      "type": "novel",
+      "name": "Wuxia Click",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://wuxia.click",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/novel/wuxia/plugin.js",
+      "icon": "extensions/novel/wuxia/icon.webp",
+      "manifest": "extensions/novel/wuxia/manifest.json"
     }
   ]
 }
