@@ -160,23 +160,6 @@
       "manifest": "extensions/manga/mangadotnet/manifest.json"
     },
     {
-      "id": "mangafire",
-      "type": "manga",
-      "name": "MangaFire",
-      "lang": "en",
-      "version": "1.0.0",
-      "baseUrl": "https://mangafire.to",
-      "capabilities": [
-        "latest",
-        "search",
-        "info",
-        "read"
-      ],
-      "entry": "extensions/manga/mangafire/plugin.js",
-      "icon": "extensions/manga/mangafire/",
-      "manifest": "extensions/manga/mangafire/manifest.json"
-    },
-    {
       "id": "mangahub",
       "type": "manga",
       "name": "MangaHub",
