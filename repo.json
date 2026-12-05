@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T11:48:20.592390+00:00",
-  "count": 54,
+  "updatedAt": "2026-12-05T11:50:53.309743+00:00",
+  "count": 55,
   "plugins": [
     {
       "id": "anikoto",
@@ -228,6 +228,24 @@
       "entry": "extensions/hentai/hstream/plugin.js",
       "icon": "extensions/hentai/hstream/icon.webp",
       "manifest": "extensions/hentai/hstream/manifest.json"
+    },
+    {
+      "id": "oppai",
+      "type": "hentai",
+      "name": "Oppai",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://oppai.stream",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch",
+        "filter"
+      ],
+      "entry": "extensions/hentai/oppai/plugin.js",
+      "icon": "extensions/hentai/oppai/icon.webp",
+      "manifest": "extensions/hentai/oppai/manifest.json"
     },
     {
       "id": "xanime",
