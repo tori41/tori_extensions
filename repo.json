@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T12:16:07.517372+00:00",
-  "count": 63,
+  "updatedAt": "2026-12-05T12:20:53.149522+00:00",
+  "count": 67,
   "plugins": [
     {
       "id": "anikoto",
@@ -298,6 +298,74 @@
       "entry": "extensions/hentai/xanime/plugin.js",
       "icon": "extensions/hentai/xanime/icon.webp",
       "manifest": "extensions/hentai/xanime/manifest.json"
+    },
+    {
+      "id": "koreanpornmovie",
+      "type": "jav",
+      "name": "Korean Porn Movie",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://koreanpornmovie.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/jav/koreanpornmovie/plugin.js",
+      "icon": "extensions/jav/koreanpornmovie/icon.webp",
+      "manifest": "extensions/jav/koreanpornmovie/manifest.json"
+    },
+    {
+      "id": "projectjav",
+      "type": "jav",
+      "name": "Project Jav",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://projectjav.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/jav/projectjav/plugin.js",
+      "icon": "extensions/jav/projectjav/icon.webp",
+      "manifest": "extensions/jav/projectjav/manifest.json"
+    },
+    {
+      "id": "rou",
+      "type": "jav",
+      "name": "Rou Video",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://rou.video",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/jav/rou/plugin.js",
+      "icon": "extensions/jav/rou/icon.webp",
+      "manifest": "extensions/jav/rou/manifest.json"
+    },
+    {
+      "id": "xvideo",
+      "type": "jav",
+      "name": "Xvideo",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://xvideos.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/jav/xvideo/plugin.js",
+      "icon": "extensions/jav/xvideo/icon.webp",
+      "manifest": "extensions/jav/xvideo/manifest.json"
     },
     {
       "id": "allmanga",
