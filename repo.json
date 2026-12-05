@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T10:23:06.888260+00:00",
-  "count": 37,
+  "updatedAt": "2026-12-05T10:26:02.436309+00:00",
+  "count": 38,
   "plugins": [
     {
       "id": "anikoto",
@@ -54,6 +54,25 @@
       "entry": "extensions/anime/animepahe/plugin.js",
       "icon": "extensions/anime/animepahe/icon.webp",
       "manifest": "extensions/anime/animepahe/manifest.json"
+    },
+    {
+      "id": "kickassanime",
+      "type": "anime",
+      "name": "KickAssAnime",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://kaa.lt",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/anime/kickassanime/plugin.js",
+      "icon": "extensions/anime/kickassanime/icon.webp",
+      "manifest": "extensions/anime/kickassanime/manifest.json"
     },
     {
       "id": "miruro",

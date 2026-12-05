@@ -1,0 +1,12 @@
+{
+  "id": "kickassanime",
+  "name": "KickAssAnime",
+  "type": "anime",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 2,
+  "baseUrl": "https://kaa.lt",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "watch", "filter", "filterValues"]
+}
