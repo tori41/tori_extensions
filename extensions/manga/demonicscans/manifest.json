@@ -1,0 +1,12 @@
+{
+  "id": "demonicscans",
+  "name": "Demonicscans",
+  "type": "manga",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 1,
+  "baseUrl": "https://demonicscans.org",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "read"]
+}

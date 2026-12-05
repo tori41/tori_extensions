@@ -1,7 +1,41 @@
 {
-  "updatedAt": "2026-12-05T07:28:09.222636+00:00",
-  "count": 3,
+  "updatedAt": "2026-12-05T07:30:11.326538+00:00",
+  "count": 5,
   "plugins": [
+    {
+      "id": "bato",
+      "type": "manga",
+      "name": "Bato",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://bato.to",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manga/bato/plugin.js",
+      "icon": "extensions/manga/bato/icon.webp",
+      "manifest": "extensions/manga/bato/manifest.json"
+    },
+    {
+      "id": "demonicscans",
+      "type": "manga",
+      "name": "Demonicscans",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://demonicscans.org",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manga/demonicscans/plugin.js",
+      "icon": "extensions/manga/demonicscans/icon.webp",
+      "manifest": "extensions/manga/demonicscans/manifest.json"
+    },
     {
       "id": "mangaball",
       "type": "manga",
