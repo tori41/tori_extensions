@@ -1,7 +1,24 @@
 {
-  "updatedAt": "2026-12-05T07:59:19.446716+00:00",
-  "count": 13,
+  "updatedAt": "2026-12-05T08:03:27.537051+00:00",
+  "count": 14,
   "plugins": [
+    {
+      "id": "allmanga",
+      "type": "manga",
+      "name": "All Manga",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://allmanga.to",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manga/allmanga/plugin.js",
+      "icon": "extensions/manga/allmanga/icon.webp",
+      "manifest": "extensions/manga/allmanga/manifest.json"
+    },
     {
       "id": "comickfun",
       "type": "manga",

@@ -154,14 +154,16 @@ function read(chId, slug) {
   var chapter = (data && data.chapter) || {};
   var mdComics = chapter.md_comics || {};
   out.ch = cfChapterString(chapter.chap, chapter.vol);
-  out.title = mdComics.title;
+  out.title = mdComics.title || "";
   out.prev = cfConvertChapter(data.prev);
   out.next = cfConvertChapter(data.next);
   var images = chapter.md_images || [];
   for (var i = 0; i < images.length; i++) {
+    var sNum = parseInt(images[i] && images[i].s, 10);
+    if (isNaN(sNum)) sNum = 0;
     out.read.push({
-      img: IMG_BASE + ((images[i] && images[i].b2key) || ""),
-      readId: String(parseInt(images[i].s, 10))
+      img: IMG_BASE + (((images[i] && images[i].b2key) || "")),
+      readId: String(sNum)
     });
   }
   return out;
