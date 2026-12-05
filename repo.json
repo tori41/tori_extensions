@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T09:46:08.792873+00:00",
-  "count": 30,
+  "updatedAt": "2026-12-05T09:50:05.563178+00:00",
+  "count": 31,
   "plugins": [
     {
       "id": "allmanga",
@@ -512,6 +512,24 @@
       "entry": "extensions/novel/novelup/plugin.js",
       "icon": "extensions/novel/novelup/icon.webp",
       "manifest": "extensions/novel/novelup/manifest.json"
+    },
+    {
+      "id": "ranobes",
+      "type": "novel",
+      "name": "Ranobes",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://ranobes.net",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "chapters"
+      ],
+      "entry": "extensions/novel/ranobes/plugin.js",
+      "icon": "extensions/novel/ranobes/icon.webp",
+      "manifest": "extensions/novel/ranobes/manifest.json"
     },
     {
       "id": "wuxia",
