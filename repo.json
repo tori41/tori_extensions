@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T12:27:52.106171+00:00",
-  "count": 69,
+  "updatedAt": "2026-12-05T13:22:25.757501+00:00",
+  "count": 99,
   "plugins": [
     {
       "id": "anikoto",
@@ -126,6 +126,546 @@
       "entry": "extensions/anime/torrentio/plugin.js",
       "icon": "extensions/anime/torrentio/icon.webp",
       "manifest": "extensions/anime/torrentio/manifest.json"
+    },
+    {
+      "id": "3600000",
+      "type": "douj",
+      "name": "3600000 Beauty",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://3600000.xyz",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/douj/3600000/plugin.js",
+      "icon": "extensions/douj/3600000/icon.webp",
+      "manifest": "extensions/douj/3600000/manifest.json"
+    },
+    {
+      "id": "9hentai",
+      "type": "douj",
+      "name": "9hentai",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://9hentai.so",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter"
+      ],
+      "entry": "extensions/douj/9hentai/plugin.js",
+      "icon": "extensions/douj/9hentai/icon.webp",
+      "manifest": "extensions/douj/9hentai/manifest.json"
+    },
+    {
+      "id": "caitlin",
+      "type": "douj",
+      "name": "Caitlin",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://caitlin.top",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/douj/caitlin/plugin.js",
+      "icon": "extensions/douj/caitlin/icon.webp",
+      "manifest": "extensions/douj/caitlin/manifest.json"
+    },
+    {
+      "id": "cin",
+      "type": "douj",
+      "name": "CIN",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://cin.guru",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter"
+      ],
+      "entry": "extensions/douj/cin/plugin.js",
+      "icon": "extensions/douj/cin/icon.webp",
+      "manifest": "extensions/douj/cin/manifest.json"
+    },
+    {
+      "id": "cosplayers",
+      "type": "douj",
+      "name": "Cosplayers GoneWild",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://cosplayersgonewild.net",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/douj/cosplayers/plugin.js",
+      "icon": "extensions/douj/cosplayers/icon.webp",
+      "manifest": "extensions/douj/cosplayers/manifest.json"
+    },
+    {
+      "id": "cosplaytele",
+      "type": "douj",
+      "name": "Cosplay Tele",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://cosplaytele.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/douj/cosplaytele/plugin.js",
+      "icon": "extensions/douj/cosplaytele/icon.webp",
+      "manifest": "extensions/douj/cosplaytele/manifest.json"
+    },
+    {
+      "id": "doujindesu",
+      "type": "douj",
+      "name": "Doujindesu",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://doujindesu.tv",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/douj/doujindesu/plugin.js",
+      "icon": "extensions/douj/doujindesu/icon.webp",
+      "manifest": "extensions/douj/doujindesu/manifest.json"
+    },
+    {
+      "id": "doujins",
+      "type": "douj",
+      "name": "Doujins",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://doujins.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter"
+      ],
+      "entry": "extensions/douj/doujins/plugin.js",
+      "icon": "extensions/douj/doujins/icon.webp",
+      "manifest": "extensions/douj/doujins/manifest.json"
+    },
+    {
+      "id": "eahentai",
+      "type": "douj",
+      "name": "Eahentai",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://eahentai.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter"
+      ],
+      "entry": "extensions/douj/eahentai/plugin.js",
+      "icon": "extensions/douj/eahentai/icon.webp",
+      "manifest": "extensions/douj/eahentai/manifest.json"
+    },
+    {
+      "id": "ehentai",
+      "type": "douj",
+      "name": "E-Hentai",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://e-hentai.org",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter"
+      ],
+      "entry": "extensions/douj/ehentai/plugin.js",
+      "icon": "extensions/douj/ehentai/icon.webp",
+      "manifest": "extensions/douj/ehentai/manifest.json"
+    },
+    {
+      "id": "hdoujin",
+      "type": "douj",
+      "name": "HDoujin",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://hdoujin.org",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter"
+      ],
+      "entry": "extensions/douj/hdoujin/plugin.js",
+      "icon": "extensions/douj/hdoujin/icon.webp",
+      "manifest": "extensions/douj/hdoujin/manifest.json"
+    },
+    {
+      "id": "hentai2read",
+      "type": "douj",
+      "name": "Hentai2Read",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://hentai2read.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter"
+      ],
+      "entry": "extensions/douj/hentai2read/plugin.js",
+      "icon": "extensions/douj/hentai2read/icon.webp",
+      "manifest": "extensions/douj/hentai2read/manifest.json"
+    },
+    {
+      "id": "hentaicity",
+      "type": "douj",
+      "name": "Hentai City",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://www.hentaicity.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter"
+      ],
+      "entry": "extensions/douj/hentaicity/plugin.js",
+      "icon": "extensions/douj/hentaicity/icon.webp",
+      "manifest": "extensions/douj/hentaicity/manifest.json"
+    },
+    {
+      "id": "hentaicosplay",
+      "type": "douj",
+      "name": "Hentai Cosplay",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://hentai-cosplay-xxx.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/douj/hentaicosplay/plugin.js",
+      "icon": "extensions/douj/hentaicosplay/icon.webp",
+      "manifest": "extensions/douj/hentaicosplay/manifest.json"
+    },
+    {
+      "id": "hentaienvy",
+      "type": "douj",
+      "name": "Hentai Envy",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://hentaienvy.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/douj/hentaienvy/plugin.js",
+      "icon": "extensions/douj/hentaienvy/icon.webp",
+      "manifest": "extensions/douj/hentaienvy/manifest.json"
+    },
+    {
+      "id": "hentaifox",
+      "type": "douj",
+      "name": "HentaiFox",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://hentaifox.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/douj/hentaifox/plugin.js",
+      "icon": "extensions/douj/hentaifox/icon.webp",
+      "manifest": "extensions/douj/hentaifox/manifest.json"
+    },
+    {
+      "id": "hentainexus",
+      "type": "douj",
+      "name": "Hentai Nexus",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://hentainexus.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/douj/hentainexus/plugin.js",
+      "icon": "extensions/douj/hentainexus/icon.webp",
+      "manifest": "extensions/douj/hentainexus/manifest.json"
+    },
+    {
+      "id": "hentaiomg",
+      "type": "douj",
+      "name": "Hentai Omg",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://hentaiomg.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/douj/hentaiomg/plugin.js",
+      "icon": "extensions/douj/hentaiomg/icon.webp",
+      "manifest": "extensions/douj/hentaiomg/manifest.json"
+    },
+    {
+      "id": "hentaione",
+      "type": "douj",
+      "name": "Hentai One",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://en.hentai-one.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "filter",
+        "filterValues",
+        "read"
+      ],
+      "entry": "extensions/douj/hentaione/plugin.js",
+      "icon": "extensions/douj/hentaione/icon.webp",
+      "manifest": "extensions/douj/hentaione/manifest.json"
+    },
+    {
+      "id": "hentairead",
+      "type": "douj",
+      "name": "Hentai Read",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://hentairead.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/douj/hentairead/plugin.js",
+      "icon": "extensions/douj/hentairead/icon.webp",
+      "manifest": "extensions/douj/hentairead/manifest.json"
+    },
+    {
+      "id": "hentaizap",
+      "type": "douj",
+      "name": "Hentai Zap",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://hentaizap.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/douj/hentaizap/plugin.js",
+      "icon": "extensions/douj/hentaizap/icon.webp",
+      "manifest": "extensions/douj/hentaizap/manifest.json"
+    },
+    {
+      "id": "hitomi",
+      "type": "douj",
+      "name": "Hitomi",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://hitomi.la",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/douj/hitomi/plugin.js",
+      "icon": "extensions/douj/hitomi/icon.webp",
+      "manifest": "extensions/douj/hitomi/manifest.json"
+    },
+    {
+      "id": "imhentai",
+      "type": "douj",
+      "name": "ImHentai",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://imhentai.xxx",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/douj/imhentai/plugin.js",
+      "icon": "extensions/douj/imhentai/icon.webp",
+      "manifest": "extensions/douj/imhentai/manifest.json"
+    },
+    {
+      "id": "mangahen",
+      "type": "douj",
+      "name": "Manga Hen",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://gensura.net",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/douj/mangahen/plugin.js",
+      "icon": "extensions/douj/mangahen/icon.webp",
+      "manifest": "extensions/douj/mangahen/manifest.json"
+    },
+    {
+      "id": "misskon",
+      "type": "douj",
+      "name": "Miss Kon",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://misskon.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/douj/misskon/plugin.js",
+      "icon": "extensions/douj/misskon/icon.webp",
+      "manifest": "extensions/douj/misskon/manifest.json"
+    },
+    {
+      "id": "multporn",
+      "type": "douj",
+      "name": "Mult Porn",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://multporn.net",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/douj/multporn/plugin.js",
+      "icon": "extensions/douj/multporn/icon.webp",
+      "manifest": "extensions/douj/multporn/manifest.json"
+    },
+    {
+      "id": "nhentai",
+      "type": "douj",
+      "name": "Nhentai",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://nhentai.net",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/douj/nhentai/plugin.js",
+      "icon": "extensions/douj/nhentai/icon.webp",
+      "manifest": "extensions/douj/nhentai/manifest.json"
+    },
+    {
+      "id": "pandachaika",
+      "type": "douj",
+      "name": "Panda Chaika",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://panda.chaika.moe",
+      "capabilities": [
+        "latest",
+        "search",
+        "info"
+      ],
+      "entry": "extensions/douj/pandachaika/plugin.js",
+      "icon": "extensions/douj/pandachaika/icon.webp",
+      "manifest": "extensions/douj/pandachaika/manifest.json"
+    },
+    {
+      "id": "simplyhentai",
+      "type": "douj",
+      "name": "Simply Hentai",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://www.simply-hentai.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "filter",
+        "read"
+      ],
+      "entry": "extensions/douj/simplyhentai/plugin.js",
+      "icon": "extensions/douj/simplyhentai/icon.webp",
+      "manifest": "extensions/douj/simplyhentai/manifest.json"
+    },
+    {
+      "id": "xlecx",
+      "type": "douj",
+      "name": "Xlecx",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://xlecx.one",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "filter",
+        "filterValues",
+        "read"
+      ],
+      "entry": "extensions/douj/xlecx/plugin.js",
+      "icon": "extensions/douj/xlecx/icon.webp",
+      "manifest": "extensions/douj/xlecx/manifest.json"
     },
     {
       "id": "haho",
