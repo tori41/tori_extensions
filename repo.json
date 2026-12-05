@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T09:38:02.023520+00:00",
-  "count": 27,
+  "updatedAt": "2026-12-05T09:39:56.046633+00:00",
+  "count": 28,
   "plugins": [
     {
       "id": "allmanga",
@@ -365,6 +365,23 @@
       "entry": "extensions/novel/freewebnovel/plugin.js",
       "icon": "extensions/novel/freewebnovel/icon.webp",
       "manifest": "extensions/novel/freewebnovel/manifest.json"
+    },
+    {
+      "id": "konkon",
+      "type": "novel",
+      "name": "Konkon",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://konkon.ink",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/novel/konkon/plugin.js",
+      "icon": "extensions/novel/konkon/icon.webp",
+      "manifest": "extensions/novel/konkon/manifest.json"
     },
     {
       "id": "lnori",
