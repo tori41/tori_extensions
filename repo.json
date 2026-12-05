@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T07:42:59.990448+00:00",
-  "count": 8,
+  "updatedAt": "2026-12-05T07:47:47.308352+00:00",
+  "count": 11,
   "plugins": [
     {
       "id": "bato",
@@ -124,6 +124,23 @@
       "manifest": "extensions/manga/mangapill/manifest.json"
     },
     {
+      "id": "mangataro",
+      "type": "manga",
+      "name": "Manga Taro",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://mangataro.org",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manga/mangataro/plugin.js",
+      "icon": "extensions/manga/mangataro/icon.webp",
+      "manifest": "extensions/manga/mangataro/manifest.json"
+    },
+    {
       "id": "manhuaplus",
       "type": "manga",
       "name": "Manhua Plus",
@@ -139,6 +156,40 @@
       "entry": "extensions/manga/manhuaplus/plugin.js",
       "icon": "extensions/manga/manhuaplus/icon.webp",
       "manifest": "extensions/manga/manhuaplus/manifest.json"
+    },
+    {
+      "id": "manhuaus",
+      "type": "manga",
+      "name": "Manhua Us",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://manhuaus.org",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manga/manhuaus/plugin.js",
+      "icon": "extensions/manga/manhuaus/icon.webp",
+      "manifest": "extensions/manga/manhuaus/manifest.json"
+    },
+    {
+      "id": "taadd",
+      "type": "manga",
+      "name": "Taadd",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://www.taadd.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manga/taadd/plugin.js",
+      "icon": "extensions/manga/taadd/icon.webp",
+      "manifest": "extensions/manga/taadd/manifest.json"
     }
   ]
 }
