@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T09:43:19.750904+00:00",
-  "count": 29,
+  "updatedAt": "2026-12-05T09:46:08.792873+00:00",
+  "count": 30,
   "plugins": [
     {
       "id": "allmanga",
@@ -435,6 +435,26 @@
       "entry": "extensions/novel/novelcool/plugin.js",
       "icon": "extensions/novel/novelcool/icon.webp",
       "manifest": "extensions/novel/novelcool/manifest.json"
+    },
+    {
+      "id": "noveldex",
+      "type": "novel",
+      "name": "NovelDex",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://noveldex.io",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "chapters",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/novel/noveldex/plugin.js",
+      "icon": "extensions/novel/noveldex/icon.webp",
+      "manifest": "extensions/novel/noveldex/manifest.json"
     },
     {
       "id": "novelight",
