@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T12:00:20.930804+00:00",
-  "count": 57,
+  "updatedAt": "2026-12-05T12:16:07.517372+00:00",
+  "count": 63,
   "plugins": [
     {
       "id": "anikoto",
@@ -609,6 +609,108 @@
       "entry": "extensions/manga/readcomiconline/plugin.js",
       "icon": "extensions/manga/readcomiconline/icon.webp",
       "manifest": "extensions/manga/readcomiconline/manifest.json"
+    },
+    {
+      "id": "adultcomixxx",
+      "type": "manhwa",
+      "name": "Adult Comixxx",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://adultcomixxx.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manhwa/adultcomixxx/plugin.js",
+      "icon": "extensions/manhwa/adultcomixxx/icon.webp",
+      "manifest": "extensions/manhwa/adultcomixxx/manifest.json"
+    },
+    {
+      "id": "allporncomics",
+      "type": "manhwa",
+      "name": "All Porn Comics",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://allporncomics.co",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manhwa/allporncomics/plugin.js",
+      "icon": "extensions/manhwa/allporncomics/icon.webp",
+      "manifest": "extensions/manhwa/allporncomics/manifest.json"
+    },
+    {
+      "id": "madaradex",
+      "type": "manhwa",
+      "name": "MadaraDex",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://madaradex.org",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manhwa/madaradex/plugin.js",
+      "icon": "extensions/manhwa/madaradex/icon.webp",
+      "manifest": "extensions/manhwa/madaradex/manifest.json"
+    },
+    {
+      "id": "mangadistrict",
+      "type": "manhwa",
+      "name": "Manga District",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://mangadistrict.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manhwa/mangadistrict/plugin.js",
+      "icon": "extensions/manhwa/mangadistrict/icon.webp",
+      "manifest": "extensions/manhwa/mangadistrict/manifest.json"
+    },
+    {
+      "id": "omegascans",
+      "type": "manhwa",
+      "name": "Omega Scans",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://omegascans.org",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manhwa/omegascans/plugin.js",
+      "icon": "extensions/manhwa/omegascans/icon.webp",
+      "manifest": "extensions/manhwa/omegascans/manifest.json"
+    },
+    {
+      "id": "toonily",
+      "type": "manhwa",
+      "name": "Toonily",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://toonily.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/manhwa/toonily/plugin.js",
+      "icon": "extensions/manhwa/toonily/icon.webp",
+      "manifest": "extensions/manhwa/toonily/manifest.json"
     },
     {
       "id": "bunkobon",
