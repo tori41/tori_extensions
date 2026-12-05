@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T11:10:01.564178+00:00",
-  "count": 45,
+  "updatedAt": "2026-12-05T11:30:13.529958+00:00",
+  "count": 47,
   "plugins": [
     {
       "id": "anikoto",
@@ -709,6 +709,40 @@
       "entry": "extensions/tv/moviesdrive/plugin.js",
       "icon": "extensions/tv/moviesdrive/icon.webp",
       "manifest": "extensions/tv/moviesdrive/manifest.json"
+    },
+    {
+      "id": "netflix",
+      "type": "tv",
+      "name": "Netflix",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://net52.cc",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/tv/netflix/plugin.js",
+      "icon": "extensions/tv/netflix/icon.webp",
+      "manifest": "extensions/tv/netflix/manifest.json"
+    },
+    {
+      "id": "primevideo",
+      "type": "tv",
+      "name": "PrimeVideo",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://net52.cc",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/tv/primevideo/plugin.js",
+      "icon": "extensions/tv/primevideo/icon.webp",
+      "manifest": "extensions/tv/primevideo/manifest.json"
     },
     {
       "id": "showbox",
