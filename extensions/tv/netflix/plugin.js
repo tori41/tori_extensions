@@ -2,9 +2,10 @@
 // Ported from tori_api/controllers/tv/netflix.go
 // Host globals: BASE_URL, SOURCE_ID, http, load, proxy, cache, utils, log.
 //
-// Module vars mirror the Go package vars (per-VM: API base, bypass
-// cookie + timestamp, title cache). Watch runs the NewTV player first,
-// then the net27 TMDB backup — same order as Go's sequential sections.
+// Module vars mirror the Go package vars. Resolved API base, bypass
+// cookie and TMDB lookups are additionally shared across VMs via the host
+// cache (cold mirror probes + TMDB would otherwise blow the 25s call cap;
+// TMDB ids are stable data, cached 24h).
 
 var NF_NEW_URL = "https://net77.cc";
 var NF_IMG_CDN = "https://imgcdn.kim";
@@ -81,6 +82,13 @@ function nfNewTvHeaders(extra) {
 
 function nfResolveApiUrl() {
   if (nfResolvedApi !== "") return nfResolvedApi;
+  try {
+    var cached = cache.get("api");
+    if (cached) {
+      nfResolvedApi = String(cached);
+      return nfResolvedApi;
+    }
+  } catch (e) { /* keep resolving */ }
   var headers = {
     "Cache-Control": "no-cache, no-store, must-revalidate",
     "Pragma": "no-cache",
@@ -103,6 +111,7 @@ function nfResolveApiUrl() {
       var dec = utils.base64Decode(tok.token_hash);
       if (dec !== "") {
         nfResolvedApi = dec.replace(/\/+$/, "");
+        try { cache.set("api", nfResolvedApi, 3600); } catch (e) { /* best effort */ }
         return nfResolvedApi;
       }
     }
@@ -176,6 +185,15 @@ function nfUuid() {
 function nfBypass() {
   var now = Math.floor(Date.now() / 1000);
   if (nfCookie !== "" && (now - nfCookieTs) < 15 * 3600) return nfCookie;
+  try {
+    var cc = cache.get("cookie");
+    var cts = cache.get("cookieTs");
+    if (cc && cts && (now - parseInt(cts, 10)) < 15 * 3600) {
+      nfCookie = String(cc);
+      nfCookieTs = parseInt(cts, 10);
+      return nfCookie;
+    }
+  } catch (e) { /* keep resolving */ }
   var headers = {
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
     "Accept-Language": "en-US,en;q=0.9",
@@ -215,7 +233,10 @@ function nfBypass() {
     }
   });
   nfCookie = found;
-  if (found !== "") nfCookieTs = now;
+  if (found !== "") {
+    nfCookieTs = now;
+    try { cache.set("cookie", found, 15 * 3600); cache.set("cookieTs", String(now), 15 * 3600); } catch (e) { /* best effort */ }
+  }
   return nfCookie;
 }
 
@@ -230,6 +251,15 @@ function nfCookieHeader(cookie) {
 function nfFetchTmdb(title, year, isSeries) {
   var result = { tmdbId: 0, imdbId: "" };
   var mediaType = isSeries ? "tv" : "movie";
+  var ckey = "tmdb:" + mediaType + ":" + String(title || "") + ":" + String(year || "");
+  try {
+    var hit = cache.get(ckey);
+    if (hit && typeof hit === "object") {
+      result.tmdbId = hit.tmdbId || 0;
+      result.imdbId = hit.imdbId || "";
+      if (result.tmdbId) return result;
+    }
+  } catch (e) { /* keep fetching */ }
   var url = NF_TMDB_API + "/search/" + mediaType + "?api_key=" + NF_TMDB_KEY + "&query=" + utils.encode(title);
   if (year) url += isSeries ? "&first_air_date_year=" + year : "&year=" + year;
   var body = http.get(url);
@@ -249,6 +279,7 @@ function nfFetchTmdb(title, year, isSeries) {
   try {
     result.imdbId = (JSON.parse(extBody).imdb_id) || "";
   } catch (e) { /* keep */ }
+  try { cache.set(ckey, { tmdbId: result.tmdbId, imdbId: result.imdbId }, 86400); } catch (e) { /* best effort */ }
   return result;
 }
 
@@ -413,34 +444,75 @@ function search(query, page) {
   return out2;
 }
 
+function nfNewTvPage(apiBase, seasonID, page) {
+  var body = null;
+  try {
+    body = http.get(apiBase + "/newtv/episodes.php?id=" + seasonID + "&page=" + page, { headers: nfNewTvHeaders() });
+  } catch (e) { body = null; }
+  if (!body) return null;
+  try {
+    return JSON.parse(body);
+  } catch (e) {
+    return null;
+  }
+}
+
+function nfNewTvPushEps(epData, showTitle, tmdbID, seasonNumber, out) {
+  ((epData && epData.episodes) || []).forEach(function (ep) {
+    ep = ep || {};
+    if (!ep.id) return;
+    var se = nfParseSeasonEpisode(ep.ep, ep.info, seasonNumber);
+    out.push({
+      ep: "S" + se[0] + ":E" + se[1],
+      title: ep.t || "",
+      by: "", createdAt: "",
+      epId: JSON.stringify({ title: showTitle, id: ep.id, season: se[0], episode: se[1], tmdb_id: tmdbID }),
+      url: BASE_URL + "/home"
+    });
+  });
+}
+
 function nfNewTvEpisodes(apiBase, seasonID, showTitle, tmdbID, startPage, seasonNumber) {
   var episodes = [];
   var page = startPage;
   for (;;) {
-    var body = http.get(apiBase + "/newtv/episodes.php?id=" + seasonID + "&page=" + page, { headers: nfNewTvHeaders() });
-    if (!body) break;
-    var epData;
-    try {
-      epData = JSON.parse(body);
-    } catch (e) {
-      break;
-    }
-    ((epData && epData.episodes) || []).forEach(function (ep) {
-      ep = ep || {};
-      if (!ep.id) return;
-      var se = nfParseSeasonEpisode(ep.ep, ep.info, seasonNumber);
-      episodes.push({
-        ep: "S" + se[0] + ":E" + se[1],
-        title: ep.t || "",
-        by: "", createdAt: "",
-        epId: JSON.stringify({ title: showTitle, id: ep.id, season: se[0], episode: se[1], tmdb_id: tmdbID }),
-        url: BASE_URL + "/home"
-      });
-    });
-    if (!epData || epData.nextPageShow !== 1) break;
+    var epData = nfNewTvPage(apiBase, seasonID, page);
+    if (!epData) break;
+    nfNewTvPushEps(epData, showTitle, tmdbID, seasonNumber, episodes);
+    if (epData.nextPageShow !== 1) break;
     page++;
   }
   return episodes;
+}
+
+function nfLegacyPage(showID, seasonID, page, cookie) {
+  var body = null;
+  try {
+    body = http.get(BASE_URL + "/mobile/episodes.php?s=" + seasonID + "&series=" + showID + "&t=" + Date.now() + "&page=" + page, {
+      headers: { "Cookie": nfCookieHeader(cookie), "Referer": BASE_URL + "/home", "User-Agent": nfUA() }
+    });
+  } catch (e) { body = null; }
+  if (!body) return null;
+  try {
+    return JSON.parse(body);
+  } catch (e) {
+    return null;
+  }
+}
+
+function nfLegacyPushEps(epData, showTitle, tmdbID, out) {
+  ((epData && epData.episodes) || []).forEach(function (ep) {
+    ep = ep || {};
+    var sNum = parseInt(String(ep.s || "").replace(/^S/, ""), 10) || 0;
+    var eNum = parseInt(String(ep.ep || "").replace(/^E/, ""), 10) || 0;
+    out.push({
+      ep: "S" + sNum + ":E" + eNum,
+      title: ep.t || "",
+      by: "", createdAt: "",
+      epId: JSON.stringify({ title: showTitle, id: ep.id, season: sNum, episode: eNum, tmdb_id: tmdbID }),
+      url: BASE_URL + "/home"
+    });
+  });
 }
 
 function nfLegacyEpisodes(showID, seasonID, showTitle, tmdbID, startPage) {
@@ -449,29 +521,10 @@ function nfLegacyEpisodes(showID, seasonID, showTitle, tmdbID, startPage) {
   var episodes = [];
   var page = startPage;
   for (;;) {
-    var body = http.get(BASE_URL + "/mobile/episodes.php?s=" + seasonID + "&series=" + showID + "&t=" + Date.now() + "&page=" + page, {
-      headers: { "Cookie": nfCookieHeader(cookie), "Referer": BASE_URL + "/home", "User-Agent": nfUA() }
-    });
-    if (!body) break;
-    var epData;
-    try {
-      epData = JSON.parse(body);
-    } catch (e) {
-      break;
-    }
-    ((epData && epData.episodes) || []).forEach(function (ep) {
-      ep = ep || {};
-      var sNum = parseInt(String(ep.s || "").replace(/^S/, ""), 10) || 0;
-      var eNum = parseInt(String(ep.ep || "").replace(/^E/, ""), 10) || 0;
-      episodes.push({
-        ep: "S" + sNum + ":E" + eNum,
-        title: ep.t || "",
-        by: "", createdAt: "",
-        epId: JSON.stringify({ title: showTitle, id: ep.id, season: sNum, episode: eNum, tmdb_id: tmdbID }),
-        url: BASE_URL + "/home"
-      });
-    });
-    if (!epData || epData.nextPageShow === 0) break;
+    var epData = nfLegacyPage(showID, seasonID, page, cookie);
+    if (!epData) break;
+    nfLegacyPushEps(epData, showTitle, tmdbID, episodes);
+    if (epData.nextPageShow === 0) break;
     page++;
   }
   return episodes;
@@ -535,20 +588,49 @@ function info(slug, page, limit) {
               url: BASE_URL + "/home"
             });
           });
+          // Seasons fan out concurrently (getAll); Go walks them
+          // sequentially with no cap, but the host caps JS at 25s.
+          // Follow-up pages per season stay sequential (open-ended).
+          var seasonJobs = [];
           if (postData.nextPageShow === 1 && selectedSeasonId !== "") {
-            try {
-              nfNewTvEpisodes(apiBase, selectedSeasonId, postData.title, tmdbIdStr, 2, selectedSeasonNumber).forEach(function (e) {
-                episodes.push(e);
-              });
-            } catch (e) { /* keep */ }
+            seasonJobs.push({ seasonID: selectedSeasonId, startPage: 2, seasonNumber: selectedSeasonNumber });
           }
           ((postData.season || [])).forEach(function (s, idx) {
             if (!s || s.id === selectedSeasonId || !s.id) return;
+            seasonJobs.push({ seasonID: s.id, startPage: 1, seasonNumber: idx + 1 });
+          });
+          var seasonUrls = seasonJobs.map(function (jb) {
+            return apiBase + "/newtv/episodes.php?id=" + jb.seasonID + "&page=" + jb.startPage;
+          });
+          var seasonBodies = [];
+          try {
+            seasonBodies = http.getAll(seasonUrls, { headers: nfNewTvHeaders() }) || [];
+          } catch (e) { seasonBodies = []; }
+          seasonJobs.forEach(function (jb, bi) {
+            var first = null;
             try {
-              nfNewTvEpisodes(apiBase, s.id, postData.title, tmdbIdStr, 1, idx + 1).forEach(function (e) {
-                episodes.push(e);
-              });
-            } catch (e) { /* keep */ }
+              first = seasonBodies[bi] ? JSON.parse(seasonBodies[bi]) : null;
+            } catch (e) { first = null; }
+            if (!first) {
+              try {
+                nfNewTvEpisodes(apiBase, jb.seasonID, postData.title, tmdbIdStr, jb.startPage, jb.seasonNumber).forEach(function (e) {
+                  episodes.push(e);
+                });
+              } catch (e) { /* keep */ }
+              return;
+            }
+            nfNewTvPushEps(first, postData.title, tmdbIdStr, jb.seasonNumber, episodes);
+            var followPage = jb.startPage + 1;
+            var follow = first;
+            while (follow && follow.nextPageShow === 1) {
+              follow = null;
+              try {
+                follow = nfNewTvPage(apiBase, jb.seasonID, followPage);
+              } catch (e) { follow = null; }
+              if (!follow) break;
+              nfNewTvPushEps(follow, postData.title, tmdbIdStr, jb.seasonNumber, episodes);
+              followPage++;
+            }
           });
         }
         var creator = "", director = "", genreStr = "";
@@ -642,14 +724,59 @@ function info(slug, page, limit) {
         url: BASE_URL + "/home"
       });
     });
+    var legacyJobs = [];
     if (lpost.nextPageShow === 1 && lpost.nextPageSeason) {
-      var more = nfLegacyEpisodes(slug, lpost.nextPageSeason, lpost.title, ltmdbStr, 2);
-      if (more) more.forEach(function (e) { leps.push(e); });
+      legacyJobs.push({ seasonID: lpost.nextPageSeason, startPage: 2 });
     }
-    for (var si = 0; si < (lpost.season || []).length - 1; si++) {
-      var ssn = (lpost.season || [])[si] || {};
-      var seps = nfLegacyEpisodes(slug, ssn.id, lpost.title, ltmdbStr, 1);
-      if (seps) seps.forEach(function (e) { leps.push(e); });
+    for (var si2 = 0; si2 < (lpost.season || []).length - 1; si2++) {
+      var ssn0 = (lpost.season || [])[si2] || {};
+      if (!ssn0.id) continue;
+      legacyJobs.push({ seasonID: ssn0.id, startPage: 1 });
+    }
+    var legacyCookie = nfBypass();
+    if (legacyCookie !== "" && legacyJobs.length > 0) {
+      var legacyUrls = legacyJobs.map(function (jb) {
+        return BASE_URL + "/mobile/episodes.php?s=" + jb.seasonID + "&series=" + slug + "&t=" + Date.now() + "&page=" + jb.startPage;
+      });
+      var legacyBodies = [];
+      try {
+        legacyBodies = http.getAll(legacyUrls, {
+          headers: { "Cookie": nfCookieHeader(legacyCookie), "Referer": BASE_URL + "/home", "User-Agent": nfUA() }
+        }) || [];
+      } catch (e) { legacyBodies = []; }
+      legacyJobs.forEach(function (jb, li) {
+        var firstEp = null;
+        try {
+          firstEp = legacyBodies[li] ? JSON.parse(legacyBodies[li]) : null;
+        } catch (e) { firstEp = null; }
+        if (!firstEp) {
+          var fb = nfLegacyEpisodes(slug, jb.seasonID, lpost.title, ltmdbStr, jb.startPage);
+          if (fb) fb.forEach(function (e) { leps.push(e); });
+          return;
+        }
+        nfLegacyPushEps(firstEp, lpost.title, ltmdbStr, leps);
+        var lpg = jb.startPage + 1;
+        var cur = firstEp;
+        while (cur && cur.nextPageShow !== 0) {
+          cur = null;
+          try {
+            cur = nfLegacyPage(slug, jb.seasonID, lpg, legacyCookie);
+          } catch (e) { cur = null; }
+          if (!cur) break;
+          nfLegacyPushEps(cur, lpost.title, ltmdbStr, leps);
+          lpg++;
+        }
+      });
+    } else {
+      if (lpost.nextPageShow === 1 && lpost.nextPageSeason) {
+        var more = nfLegacyEpisodes(slug, lpost.nextPageSeason, lpost.title, ltmdbStr, 2);
+        if (more) more.forEach(function (e) { leps.push(e); });
+      }
+      for (var si = 0; si < (lpost.season || []).length - 1; si++) {
+        var ssn = (lpost.season || [])[si] || {};
+        var seps = nfLegacyEpisodes(slug, ssn.id, lpost.title, ltmdbStr, 1);
+        if (seps) seps.forEach(function (e) { leps.push(e); });
+      }
     }
   }
   var ldata = {
