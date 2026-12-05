@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T09:39:56.046633+00:00",
-  "count": 28,
+  "updatedAt": "2026-12-05T09:43:19.750904+00:00",
+  "count": 29,
   "plugins": [
     {
       "id": "allmanga",
@@ -452,6 +452,26 @@
       "entry": "extensions/novel/novelight/plugin.js",
       "icon": "extensions/novel/novelight/icon.webp",
       "manifest": "extensions/novel/novelight/manifest.json"
+    },
+    {
+      "id": "novelito",
+      "type": "novel",
+      "name": "Novelito",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://noveli.to",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "chapters",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/novel/novelito/plugin.js",
+      "icon": "extensions/novel/novelito/icon.webp",
+      "manifest": "extensions/novel/novelito/manifest.json"
     },
     {
       "id": "novelup",
