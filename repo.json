@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T09:50:05.563178+00:00",
-  "count": 31,
+  "updatedAt": "2026-12-05T09:53:26.225200+00:00",
+  "count": 32,
   "plugins": [
     {
       "id": "allmanga",
@@ -329,6 +329,26 @@
       "entry": "extensions/manga/readcomiconline/plugin.js",
       "icon": "extensions/manga/readcomiconline/icon.webp",
       "manifest": "extensions/manga/readcomiconline/manifest.json"
+    },
+    {
+      "id": "bunkobon",
+      "type": "novel",
+      "name": "Bunkobon",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://bunkobon.moe",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "chapters",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/novel/bunkobon/plugin.js",
+      "icon": "extensions/novel/bunkobon/icon.webp",
+      "manifest": "extensions/novel/bunkobon/manifest.json"
     },
     {
       "id": "chikari",

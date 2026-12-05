@@ -1,0 +1,12 @@
+{
+  "id": "bunkobon",
+  "name": "Bunkobon",
+  "type": "novel",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 2,
+  "baseUrl": "https://bunkobon.moe",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "read", "chapters", "filter", "filterValues"]
+}
