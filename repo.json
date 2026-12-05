@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T11:01:24.888305+00:00",
-  "count": 44,
+  "updatedAt": "2026-12-05T11:10:01.564178+00:00",
+  "count": 45,
   "plugins": [
     {
       "id": "anikoto",
@@ -777,6 +777,23 @@
       "entry": "extensions/tv/uhd/plugin.js",
       "icon": "extensions/tv/uhd/icon.webp",
       "manifest": "extensions/tv/uhd/manifest.json"
+    },
+    {
+      "id": "vegamovies",
+      "type": "tv",
+      "name": "VegaMovies",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://new1.vegamovies.lease",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/tv/vegamovies/plugin.js",
+      "icon": "extensions/tv/vegamovies/icon.webp",
+      "manifest": "extensions/tv/vegamovies/manifest.json"
     }
   ]
 }
