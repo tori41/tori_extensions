@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T10:13:01.864433+00:00",
-  "count": 33,
+  "updatedAt": "2026-12-05T10:15:54.258667+00:00",
+  "count": 34,
   "plugins": [
     {
       "id": "anikoto",
@@ -20,6 +20,23 @@
       "entry": "extensions/anime/anikoto/plugin.js",
       "icon": "extensions/anime/anikoto/icon.webp",
       "manifest": "extensions/anime/anikoto/manifest.json"
+    },
+    {
+      "id": "animekai",
+      "type": "anime",
+      "name": "AnimeKai",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://anikai.to",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/anime/animekai/plugin.js",
+      "icon": "extensions/anime/animekai/icon.webp",
+      "manifest": "extensions/anime/animekai/manifest.json"
     },
     {
       "id": "animepahe",

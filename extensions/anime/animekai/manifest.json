@@ -1,0 +1,12 @@
+{
+  "id": "animekai",
+  "name": "AnimeKai",
+  "type": "anime",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 2,
+  "baseUrl": "https://anikai.to",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "watch"]
+}
