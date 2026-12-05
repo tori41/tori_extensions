@@ -1,0 +1,12 @@
+{
+  "id": "miruro",
+  "name": "Miruro",
+  "type": "anime",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 2,
+  "baseUrl": "https://www.miruro.tv",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "watch", "filter", "filterValues"]
+}

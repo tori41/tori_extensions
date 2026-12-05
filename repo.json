@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T10:15:54.258667+00:00",
-  "count": 34,
+  "updatedAt": "2026-12-05T10:19:31.734724+00:00",
+  "count": 35,
   "plugins": [
     {
       "id": "anikoto",
@@ -54,6 +54,25 @@
       "entry": "extensions/anime/animepahe/plugin.js",
       "icon": "extensions/anime/animepahe/icon.webp",
       "manifest": "extensions/anime/animepahe/manifest.json"
+    },
+    {
+      "id": "miruro",
+      "type": "anime",
+      "name": "Miruro",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://www.miruro.tv",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/anime/miruro/plugin.js",
+      "icon": "extensions/anime/miruro/icon.webp",
+      "manifest": "extensions/anime/miruro/manifest.json"
     },
     {
       "id": "allmanga",
