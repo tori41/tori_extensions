@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T08:47:29.696680+00:00",
-  "count": 20,
+  "updatedAt": "2026-12-05T08:48:49.722766+00:00",
+  "count": 21,
   "plugins": [
     {
       "id": "allmanga",
@@ -348,6 +348,23 @@
       "entry": "extensions/novel/chikari/plugin.js",
       "icon": "extensions/novel/chikari/icon.webp",
       "manifest": "extensions/novel/chikari/manifest.json"
+    },
+    {
+      "id": "freewebnovel",
+      "type": "novel",
+      "name": "Free Web Novel",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://freewebnovel.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read"
+      ],
+      "entry": "extensions/novel/freewebnovel/plugin.js",
+      "icon": "extensions/novel/freewebnovel/icon.webp",
+      "manifest": "extensions/novel/freewebnovel/manifest.json"
     }
   ]
 }
