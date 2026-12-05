@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T10:09:54.219041+00:00",
-  "count": 32,
+  "updatedAt": "2026-12-05T10:13:01.864433+00:00",
+  "count": 33,
   "plugins": [
     {
       "id": "anikoto",
@@ -20,6 +20,23 @@
       "entry": "extensions/anime/anikoto/plugin.js",
       "icon": "extensions/anime/anikoto/icon.webp",
       "manifest": "extensions/anime/anikoto/manifest.json"
+    },
+    {
+      "id": "animepahe",
+      "type": "anime",
+      "name": "Anime Pahe",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://animepahe.pw",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/anime/animepahe/plugin.js",
+      "icon": "extensions/anime/animepahe/icon.webp",
+      "manifest": "extensions/anime/animepahe/manifest.json"
     },
     {
       "id": "allmanga",

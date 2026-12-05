@@ -288,7 +288,7 @@ function akResolveVidTube(iframeUrl, audioType, serverName) {
   return { sources: sources, subtitles: subtitles };
 }
 
-function watch(epId) {
+function watch(epId, slugParam) {
   epId = String(epId || "");
   // Go 400s on missing/invalid id; JS has no error channel — null.
   var parts = epId.split("|");
@@ -298,9 +298,12 @@ function watch(epId) {
   if (parts.length > 4) {
     epTitle = parts.slice(4).join("|").split("│").join("|");
   }
-  var slug = urlPart;
-  var cut = urlPart.indexOf("/ep-");
-  if (cut >= 0) slug = urlPart.substring(0, cut);
+  var slug = String(slugParam || "");
+  if (slug === "") {
+    slug = urlPart;
+    var cut = urlPart.indexOf("/ep-");
+    if (cut >= 0) slug = urlPart.substring(0, cut);
+  }
   var data = {
     title: epTitle, slug: slug, url: BASE_URL + "/watch/" + slug,
     thumbnail: "", source: SOURCE_ID, streams: [], subtitles: []
