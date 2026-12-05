@@ -1,0 +1,12 @@
+{
+  "id": "mangaball",
+  "name": "Manga Ball",
+  "type": "manga",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 2,
+  "baseUrl": "https://mangaball.net",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "read", "filter", "chapters"]
+}

@@ -1,7 +1,26 @@
 {
-  "updatedAt": "2026-12-05T07:23:13.055265+00:00",
-  "count": 2,
+  "updatedAt": "2026-12-05T07:28:09.222636+00:00",
+  "count": 3,
   "plugins": [
+    {
+      "id": "mangaball",
+      "type": "manga",
+      "name": "Manga Ball",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://mangaball.net",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter",
+        "chapters"
+      ],
+      "entry": "extensions/manga/mangaball/plugin.js",
+      "icon": "extensions/manga/mangaball/icon.webp",
+      "manifest": "extensions/manga/mangaball/manifest.json"
+    },
     {
       "id": "mangabuddy",
       "type": "manga",
