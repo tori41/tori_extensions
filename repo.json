@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T06:38:42.229798+00:00",
+  "updatedAt": "2026-12-06T07:45:22.254859+00:00",
   "count": 97,
   "plugins": [
     {
@@ -906,7 +906,7 @@
       "type": "jav",
       "name": "Project Jav",
       "lang": "en",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "baseUrl": "https://projectjav.com",
       "capabilities": [
         "latest",

@@ -10,8 +10,8 @@
     "icon": "icon.webp",
     "id": "projectjav",
     "lang": "en",
-    "minHostVersion": 2,
+    "minHostVersion": 3,
     "name": "Project Jav",
     "type": "jav",
-    "version": "1.0.0"
+    "version": "1.0.1"
 }
