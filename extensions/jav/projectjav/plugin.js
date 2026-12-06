@@ -63,7 +63,7 @@ function pjCards(body) {
     out.push({
       title: pjTitle(el.find("div.name a span").text() || ""),
       source: SOURCE_ID,
-      img: proxy.image(el.find("img").attr("data-src") || "", BASE_URL),
+      img: proxy.image(el.find("img").attr("src") || "", BASE_URL),
       slug: href,
       url: BASE_URL + href
     });

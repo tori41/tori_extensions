@@ -81,8 +81,8 @@ function latest(page) {
   var body = http.get(BASE_URL + "/page/" + p + "/");
   if (!body) return out;
   load(body)("div.movies-grid a").each(function (i, el) {
-    var img = el.find("div.poster-image img").attr("src") || "";
-    if (img === "") img = el.find("div.poster-image img").attr("data-src") || "";
+    var img = el.find("div.poster-image img").attr("data-src") || "";
+    if (img === "") img = el.find("div.poster-image img").attr("src") || "";
     out.push({
       title: (el.find("p.poster-title").text() || "").split("Download ").join(""),
       img: img,
