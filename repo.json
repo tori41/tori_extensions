@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T13:51:10.315833+00:00",
+  "updatedAt": "2026-12-06T06:14:39.543556+00:00",
   "count": 97,
   "plugins": [
     {
@@ -1698,7 +1698,7 @@
       "name": "UhdMovies",
       "lang": "en",
       "version": "1.0.0",
-      "baseUrl": "https://uhdmovies.autos",
+      "baseUrl": "https://uhdmovies.ceo",
       "capabilities": [
         "latest",
         "search",
@@ -1715,7 +1715,7 @@
       "name": "VegaMovies",
       "lang": "en",
       "version": "1.0.0",
-      "baseUrl": "https://new1.vegamovies.lease",
+      "baseUrl": "https://vegamovies.latino",
       "capabilities": [
         "latest",
         "search",

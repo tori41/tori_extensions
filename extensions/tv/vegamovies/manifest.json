@@ -5,8 +5,13 @@
   "lang": "en",
   "version": "1.0.0",
   "minHostVersion": 2,
-  "baseUrl": "https://new1.vegamovies.lease",
+  "baseUrl": "https://vegamovies.latino",
   "entry": "plugin.js",
   "icon": "icon.webp",
-  "capabilities": ["latest", "search", "info", "watch"]
+  "capabilities": [
+    "latest",
+    "search",
+    "info",
+    "watch"
+  ]
 }
