@@ -3,7 +3,7 @@
   "name": "XComic",
   "type": "manga",
   "lang": "en",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minHostVersion": 1,
   "baseUrl": "https://xcomic.me",
   "entry": "plugin.js",

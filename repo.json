@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T05:56:12.341315+00:00",
+  "updatedAt": "2026-12-07T06:12:10.625907+00:00",
   "count": 98,
   "plugins": [
     {
@@ -1272,7 +1272,7 @@
       "type": "manga",
       "name": "XComic",
       "lang": "en",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "baseUrl": "https://xcomic.me",
       "capabilities": [
         "latest",

@@ -204,6 +204,11 @@ Use `SOURCE_ID` for every `source` field. Slugs are site-relative hrefs verbatim
 - `info` (comics/novels) → `{title, img, desc, ..., chapters: [{ch, title, chId, url, ...}], totalChapters, totalPages, currentPage}`.
   Video → `{title, ..., episodes: [{ep, epId, url}], }`.
 - `read(chId, slug)` → `{title, ch, slug, source, url, prev, next, read: [{img, readId}]}`.
+  `title` is ALWAYS mandatory (never `""`): use the manga title from `info`/detail lookup as
+  the primary value, chapter title only as fallback, slug-humanized text (`"my-slug"` →
+  `"My Slug"`) or `"Chapter " + chId` as last resort. Same rule for
+  `watch(epId, slug)` → `title` (never `""`). Set it before any early return, including the
+  `chId === ""` / `epId === ""` path.
 - `watch(epId, slug)` → `{title, slug, url, thumbnail, source, streams: [{url, name, quality, type}], subtitles: [{name, url, lang}]}`.
 - `Chapters`/`Episodes` MUST be descending (newest first). Order first, then slice for pagination
   (`?page` default 1, `?limit` default 100 cap 500). `read` still loads the full list for `prev`/`next`.

@@ -630,6 +630,14 @@ function info(slug, page, limit) {
   return out;
 }
 
+function xcHumanizeSlug(s) {
+  s = String(s || "").split(":")[0];
+  s = s.replace(/^\/+|\/+$/g, "").split("/").pop() || "";
+  var w = s.replace(/[_+]+/g, " ").replace(/-+/g, " ").replace(/\s+/g, " ").trim();
+  if (w === "") return "";
+  return w.split(" ").map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1); }).join(" ");
+}
+
 function read(chId, slug) {
   var id = String(chId || "");
   slug = String(slug || "");
@@ -643,7 +651,10 @@ function read(chId, slug) {
     next: null,
     read: []
   };
-  if (id === "") return out;
+  if (id === "") {
+    out.title = xcHumanizeSlug(slug) || slug || "Unknown";
+    return out;
+  }
   var data = null;
   try { data = xcPost(CHAPTER_PAGES_QUERY, { id: id }); } catch (e) { data = null; }
   var node = (data && data.data && data.data.get_chapterNode) || null;
@@ -653,30 +664,45 @@ function read(chId, slug) {
     if (u === "") continue;
     out.read.push({ img: xcImg(u), readId: String(i + 1) });
   }
+  // Title is mandatory: manga title first, chapter title second, slug fallback last.
+  // On chapters-cache miss we do a bounded re-fetch (same helpers as info) so
+  // cold reads still resolve ch + prev/next instead of returning empty.
+  var mangaTitle = "";
+  var chapterTitle = "";
   var chapters = [];
   if (slug !== "") {
     try {
+      var tn0 = xcResolveTitleId(slug);
+      if (tn0) mangaTitle = xcUnescape(String(tn0.title || tn0.romanized_title || tn0.native_title || ""));
       var ckey = "chapters:" + slug;
       var hit = null;
       try { hit = cache.get(ckey); } catch (e) { hit = null; }
       if (hit && typeof hit.length === "number" && hit.length > 0) {
         chapters = hit;
-      } else {
-        var tn = xcResolveTitleId(slug);
-        if (tn) {
-          var canon = tn.id || slug;
-          try { hit = cache.get("chapters:" + canon); } catch (e) { hit = null; }
-          if (hit && typeof hit.length === "number" && hit.length > 0) chapters = hit;
-          out.slug = slug;
-          out.title = xcUnescape(String(tn.title || ""));
+      } else if (tn0) {
+        var canon = tn0.id || slug;
+        try { hit = cache.get("chapters:" + canon); } catch (e) { hit = null; }
+        if (hit && typeof hit.length === "number" && hit.length > 0) {
+          chapters = hit;
+        } else {
+          var eds = [];
+          try { eds = xcGetEditions(tn0); } catch (e) { eds = []; }
+          var fetched = null;
+          try { fetched = xcFetchChaptersForEditions(eds); } catch (e) { fetched = null; }
+          if (fetched && fetched.chapters && fetched.chapters.length > 0) {
+            chapters = xcStripInternal(fetched.chapters);
+            try { cache.set("chapters:" + canon, chapters, 300); } catch (e) {}
+            try { if (canon !== slug) cache.set(ckey, chapters, 300); } catch (e) {}
+          }
         }
       }
+      out.slug = slug;
     } catch (e) { chapters = []; }
   }
   for (var j = 0; j < chapters.length; j++) {
     if (chapters[j].chId === id) {
       out.ch = chapters[j].ch || "";
-      if (chapters[j].title) out.title = chapters[j].title;
+      if (chapters[j].title) chapterTitle = chapters[j].title;
       if (j > 0) {
         var nx = chapters[j - 1];
         out.next = { ch: nx.ch, title: nx.title, by: nx.by, createdAt: nx.createdAt, chId: nx.chId, url: nx.url };
@@ -688,6 +714,10 @@ function read(chId, slug) {
       break;
     }
   }
+  if (out.ch === "" && chapterTitle !== "" && chapterTitle.match(/^\d+(\.\d+)?$/)) {
+    out.ch = chapterTitle;
+  }
+  out.title = mangaTitle || chapterTitle || xcHumanizeSlug(slug) || ("Chapter " + id);
   return out;
 }
 
