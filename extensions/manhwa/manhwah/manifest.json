@@ -1,0 +1,1 @@
+{"baseUrl":"https://manhwah.com","capabilities":["filter","filterValues","info","latest","read","search"],"entry":"plugin.js","icon":"icon.webp","id":"manhwah","lang":"en","minHostVersion":2,"name":"ManhwaH","type":"manhwa","version":"1.0.0"}

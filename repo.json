@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-07T06:12:10.625907+00:00",
-  "count": 98,
+  "updatedAt": "2026-12-07T08:41:16.761970+00:00",
+  "count": 100,
   "plugins": [
     {
       "id": "anikoto",
@@ -1354,6 +1354,25 @@
       "manifest": "extensions/manhwa/mangadistrict/manifest.json"
     },
     {
+      "id": "manhwah",
+      "type": "manhwa",
+      "name": "ManhwaH",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://manhwah.com",
+      "capabilities": [
+        "filter",
+        "filterValues",
+        "info",
+        "latest",
+        "read",
+        "search"
+      ],
+      "entry": "extensions/manhwa/manhwah/plugin.js",
+      "icon": "extensions/manhwa/manhwah/icon.webp",
+      "manifest": "extensions/manhwa/manhwah/manifest.json"
+    },
+    {
       "id": "omegascans",
       "type": "manhwa",
       "name": "Omega Scans",
@@ -1369,6 +1388,25 @@
       "entry": "extensions/manhwa/omegascans/plugin.js",
       "icon": "extensions/manhwa/omegascans/icon.webp",
       "manifest": "extensions/manhwa/omegascans/manifest.json"
+    },
+    {
+      "id": "pornhwadbreader",
+      "type": "manhwa",
+      "name": "PornhwaDB Reader",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://pornhwareader.com",
+      "capabilities": [
+        "filter",
+        "filterValues",
+        "info",
+        "latest",
+        "read",
+        "search"
+      ],
+      "entry": "extensions/manhwa/pornhwadbreader/plugin.js",
+      "icon": "extensions/manhwa/pornhwadbreader/icon.webp",
+      "manifest": "extensions/manhwa/pornhwadbreader/manifest.json"
     },
     {
       "id": "toonily",
