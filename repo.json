@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-06T07:45:22.254859+00:00",
-  "count": 97,
+  "updatedAt": "2026-12-07T05:56:12.341315+00:00",
+  "count": 98,
   "plugins": [
     {
       "id": "anikoto",
@@ -1266,6 +1266,24 @@
       "entry": "extensions/manga/readcomiconline/plugin.js",
       "icon": "extensions/manga/readcomiconline/icon.webp",
       "manifest": "extensions/manga/readcomiconline/manifest.json"
+    },
+    {
+      "id": "xcomic",
+      "type": "manga",
+      "name": "XComic",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://xcomic.me",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter"
+      ],
+      "entry": "extensions/manga/xcomic/plugin.js",
+      "icon": "extensions/manga/xcomic/icon.webp",
+      "manifest": "extensions/manga/xcomic/manifest.json"
     },
     {
       "id": "adultcomixxx",

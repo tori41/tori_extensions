@@ -1,0 +1,12 @@
+{
+  "id": "xcomic",
+  "name": "XComic",
+  "type": "manga",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 1,
+  "baseUrl": "https://xcomic.me",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "read", "filter"]
+}
