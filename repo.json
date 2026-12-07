@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-07T08:41:16.761970+00:00",
-  "count": 100,
+  "updatedAt": "2026-12-07T11:28:27.764863+00:00",
+  "count": 101,
   "plugins": [
     {
       "id": "anikoto",
@@ -599,6 +599,25 @@
       "entry": "extensions/douj/multporn/plugin.js",
       "icon": "extensions/douj/multporn/icon.webp",
       "manifest": "extensions/douj/multporn/manifest.json"
+    },
+    {
+      "id": "naisho",
+      "type": "douj",
+      "name": "Naisho",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://naisho.moe",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/douj/naisho/plugin.js",
+      "icon": "extensions/douj/naisho/icon.webp",
+      "manifest": "extensions/douj/naisho/manifest.json"
     },
     {
       "id": "nhentai",
