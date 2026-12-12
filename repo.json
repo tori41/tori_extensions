@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-12T08:26:53.090918+00:00",
-  "count": 104,
+  "updatedAt": "2026-12-12T09:18:44.375998+00:00",
+  "count": 105,
   "plugins": [
     {
       "id": "anikoto",
@@ -1734,6 +1734,25 @@
       "entry": "extensions/tv/moviesdrive/plugin.js",
       "icon": "extensions/tv/moviesdrive/icon.webp",
       "manifest": "extensions/tv/moviesdrive/manifest.json"
+    },
+    {
+      "id": "multimovies",
+      "type": "tv",
+      "name": "Multimovies",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://m1.multimovies.bar",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/tv/multimovies/plugin.js",
+      "icon": "extensions/tv/multimovies/icon.webp",
+      "manifest": "extensions/tv/multimovies/manifest.json"
     },
     {
       "id": "nepu",

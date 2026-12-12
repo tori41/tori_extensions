@@ -1,0 +1,12 @@
+{
+  "id": "multimovies",
+  "name": "Multimovies",
+  "type": "tv",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 2,
+  "baseUrl": "https://m1.multimovies.bar",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "watch", "filter", "filterValues"]
+}
