@@ -1,0 +1,1 @@
+{"baseUrl": "https://nepu.io", "capabilities": ["filter", "filterValues", "info", "latest", "search", "watch"], "entry": "plugin.js", "icon": "icon.webp", "id": "nepu", "lang": "en", "minHostVersion": 2, "name": "Nepu", "type": "tv", "version": "1.0.0"}

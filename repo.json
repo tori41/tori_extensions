@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-07T11:28:27.764863+00:00",
-  "count": 101,
+  "updatedAt": "2026-12-12T07:36:50.142915+00:00",
+  "count": 103,
   "plugins": [
     {
       "id": "anikoto",
@@ -1717,6 +1717,25 @@
       "manifest": "extensions/tv/moviesdrive/manifest.json"
     },
     {
+      "id": "nepu",
+      "type": "tv",
+      "name": "Nepu",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://nepu.io",
+      "capabilities": [
+        "filter",
+        "filterValues",
+        "info",
+        "latest",
+        "search",
+        "watch"
+      ],
+      "entry": "extensions/tv/nepu/plugin.js",
+      "icon": "extensions/tv/nepu/icon.webp",
+      "manifest": "extensions/tv/nepu/manifest.json"
+    },
+    {
       "id": "netflix",
       "type": "tv",
       "name": "Netflix",
@@ -1732,6 +1751,23 @@
       "entry": "extensions/tv/netflix/plugin.js",
       "icon": "extensions/tv/netflix/icon.webp",
       "manifest": "extensions/tv/netflix/manifest.json"
+    },
+    {
+      "id": "netnaija",
+      "type": "tv",
+      "name": "NetNaija",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://netnaija.film",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/tv/netnaija/plugin.js",
+      "icon": "extensions/tv/netnaija/icon.webp",
+      "manifest": "extensions/tv/netnaija/manifest.json"
     },
     {
       "id": "primevideo",
