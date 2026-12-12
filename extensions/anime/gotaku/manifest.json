@@ -1,0 +1,12 @@
+{
+  "id": "gotaku",
+  "name": "GoTaku",
+  "type": "anime",
+  "lang": "en",
+  "version": "1.2.0",
+  "minHostVersion": 2,
+  "baseUrl": "https://gotaku.to",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "watch", "filter", "filterValues"]
+}

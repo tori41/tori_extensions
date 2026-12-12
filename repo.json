@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-12T07:36:50.142915+00:00",
-  "count": 103,
+  "updatedAt": "2026-12-12T08:26:53.090918+00:00",
+  "count": 104,
   "plugins": [
     {
       "id": "anikoto",
@@ -54,6 +54,25 @@
       "entry": "extensions/anime/animepahe/plugin.js",
       "icon": "extensions/anime/animepahe/icon.webp",
       "manifest": "extensions/anime/animepahe/manifest.json"
+    },
+    {
+      "id": "gotaku",
+      "type": "anime",
+      "name": "GoTaku",
+      "lang": "en",
+      "version": "1.2.0",
+      "baseUrl": "https://gotaku.to",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/anime/gotaku/plugin.js",
+      "icon": "extensions/anime/gotaku/icon.webp",
+      "manifest": "extensions/anime/gotaku/manifest.json"
     },
     {
       "id": "kickassanime",
