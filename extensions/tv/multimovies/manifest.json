@@ -3,7 +3,7 @@
   "name": "Multimovies",
   "type": "tv",
   "lang": "en",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minHostVersion": 2,
   "baseUrl": "https://m1.multimovies.bar",
   "entry": "plugin.js",

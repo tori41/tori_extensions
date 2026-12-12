@@ -57,6 +57,33 @@ function mmFetchJson(url, referer) {
   }
 }
 
+// Single-attempt fetch (http.fetch never retries): for watch-phase resolver
+// calls where http.get's 3-attempt + 2s-sleep retry storm on 429/stalls can
+// eat the whole 25s host call budget on its own.
+function mmFetchOnce(url, headers) {
+  var res = null;
+  try {
+    var opts = {};
+    if (headers) opts.headers = headers;
+    res = http.fetch(url, opts);
+  } catch (e) {
+    return "";
+  }
+  if (!res || res.status === 0) return "";
+  if (res.status < 200 || res.status >= 300) return "";
+  return res.body || "";
+}
+
+function mmFetchOnceJson(url, referer) {
+  var body = mmFetchOnce(url, referer ? { Referer: referer } : null);
+  if (!body) return null;
+  try {
+    return JSON.parse(body);
+  } catch (e) {
+    return null;
+  }
+}
+
 // Probe fallbacks (upstream servesCatalog: 200 + "poster-card"), memo 5 min.
 function mmEffectiveBase() {
   var base = mmBase();
@@ -719,6 +746,14 @@ function mmStreamName(label, suffix) {
   return l + " " + rest;
 }
 
+function mmBudget(ctx) {
+  try {
+    return (Date.now() - ctx.t0) < 12000;
+  } catch (e) {
+    return true;
+  }
+}
+
 function mmScrapeM3U8(html) {
   var out = [];
   var seen = {};
@@ -760,19 +795,19 @@ function mmResolveVidout(ctx, server, tmdb, isTv, season, episode) {
   var label = server.name || "Vidout";
   var added = false;
   if (!isTv) {
-    var u = mmFetchText(MM_VIDOUT_RAW + "/hls/movie/" + tmdb, { Referer: "https://vidout.pages.dev/" }).trim();
+    var u = mmFetchOnce(MM_VIDOUT_RAW + "/hls/movie/" + tmdb, { Referer: "https://vidout.pages.dev/" }).trim();
     if (u.indexOf("http") === 0) {
       mmAddStream(ctx, u, mmStreamName(label, "Vidout"), "HD", "m3u8", "https://vidout.pages.dev/");
       added = true;
     }
-    var subs = mmFetchJson(MM_VIDOUT_RAW + "/sub/movie/" + tmdb + "/subtitles.json", "https://vidout.pages.dev/");
+    var subs = mmFetchOnceJson(MM_VIDOUT_RAW + "/sub/movie/" + tmdb + "/subtitles.json", "https://vidout.pages.dev/");
     if (subs && subs.subtitles) {
       for (var lang in subs.subtitles) {
         mmAddSub(ctx, String(subs.subtitles[lang] || ""), lang, lang);
       }
     }
   } else if (season) {
-    var map = mmFetchJson(MM_VIDOUT_RAW + "/hls/tv/" + tmdb + "/S" + season + ".json", "https://vidout.pages.dev/");
+    var map = mmFetchOnceJson(MM_VIDOUT_RAW + "/hls/tv/" + tmdb + "/S" + season + ".json", "https://vidout.pages.dev/");
     if (map) {
       var u2 = String(map[String(episode)] || "");
       if (u2.indexOf("http") === 0) {
@@ -787,7 +822,7 @@ function mmResolveVidout(ctx, server, tmdb, isTv, season, episode) {
 function mmResolveVidsync(ctx, server, tmdb) {
   var url = String(server.url || "");
   if (tmdb !== "") url = url.split("{tmdbId}").join(tmdb);
-  var html = mmFetchText(url);
+  var html = mmFetchOnce(url);
   if (!html) return false;
   var urls = mmScrapeM3U8(html);
   for (var i = 0; i < urls.length; i++) {
@@ -800,7 +835,7 @@ function mmResolveVidsync(ctx, server, tmdb) {
 function mmResolveVidrift(ctx, server) {
   var embedUrl = String(server.url || "");
   var label = server.name || "Vidrift";
-  var html = mmFetchText(embedUrl, { Referer: mmBase() + "/" });
+  var html = mmFetchOnce(embedUrl, { Referer: mmBase() + "/" });
   if (!html) return false;
   var raw = mmExtractBraced(html, "embedMeta");
   if (raw === "") return false;
@@ -822,15 +857,9 @@ function mmResolveVidrift(ctx, server) {
     if (u.indexOf("http") !== 0) continue;
     mmAddStream(ctx, u, mmStreamName(label, "Vidrift " + (s.name || "Orion")), String(s.quality || "HD"), "mp4", origin);
     added = true;
-    var subList = String(s.subtitleListUrl || "");
-    if (subList !== "") {
-      if (subList.charAt(0) === "/") subList = origin.replace(/\/$/, "") + subList;
-      var sj = mmFetchJson(subList, origin);
-      var tracks = (sj && sj.tracks) || [];
-      for (var t = 0; t < tracks.length; t++) {
-        mmAddSub(ctx, String(tracks[t].url || ""), String(tracks[t].lang || "en"), String(tracks[t].lang || "Subtitle"));
-      }
-    }
+    // NOTE: per-stream subtitleListUrl fetches deliberately skipped — those
+    // hosts rate-limit aggressively and their retries blow the 25s host call
+    // budget. BigBang inline subtitles below cover the main languages.
   }
   var big = [["bigbangUrl", "BigBang 1"], ["bigbangFallback", "BigBang 2"]];
   for (var b = 0; b < big.length; b++) {
@@ -879,7 +908,7 @@ function mmResolveBingr(ctx, server, tmdb, isTv, season, episode, title, year) {
     var srv = MM_BINGR_SERVERS[k];
     var root = null;
     if (srv.id === "s40" && isTv && season && episode) {
-      root = mmFetchJson("https://api.bingr.one/stream/aphelion-tv/" + tmdb + "/" + season + "/" + episode, "https://bingr.one/");
+      root = mmFetchOnceJson("https://api.bingr.one/stream/aphelion-tv/" + tmdb + "/" + season + "/" + episode, "https://bingr.one/");
     } else {
       var q = { title: title };
       if (year) q.year = year;
@@ -905,7 +934,7 @@ function mmResolveFilmu(ctx, server, tmdb, isTv, season, episode) {
     path = "https://embed.filmu.in/api/singularity-movie?id=" + tmdb;
     referer = "https://embed.filmu.in/movie/" + tmdb;
   }
-  var root = mmFetchJson(path, referer);
+  var root = mmFetchOnceJson(path, referer);
   if (!root) return false;
   var added = false;
   function abs(base, u) {
@@ -1009,6 +1038,7 @@ function mmResolveVidbolt(ctx, server, tmdb, isTv, season, episode) {
 }
 
 function watch(epId, slugParam) {
+  var wStart = Date.now();
   var slug = String(slugParam || "");
   var rawEp = String(epId || "");
   var fallbackTitle = mmHumanize(slug !== "" ? slug : rawEp);
@@ -1052,7 +1082,7 @@ function watch(epId, slugParam) {
     if (qm) season = parseInt(qm[1], 10);
   }
   var pills = mmPills(html);
-  var ctx = { seen: {}, streams: [], subs: [], seenSubs: {} };
+  var ctx = { seen: {}, streams: [], subs: [], seenSubs: {}, mid: [], slow: [], unknown: [], t0: wStart };
   for (var i = 0; i < servers.length; i++) {
     var srv = servers[i];
     var host = "";
@@ -1082,23 +1112,83 @@ function watch(epId, slugParam) {
         } catch (e) {}
         continue;
       }
+      // Budget guard: stop launching new network fetches after ~12s so a
+      // single hanging upstream can never trip the 25s host call timeout.
+      // Vidrift runs immediately (fastest, highest-yield); everything else
+      // is queued for phase 2 and only runs when nothing was found yet.
+      if (!mmBudget(ctx)) break;
       if (host.indexOf("vidrift.net") >= 0) mmResolveVidrift(ctx, srv);
-      else if (host.indexOf("vidout.pages.dev") >= 0) mmResolveVidout(ctx, srv, ids.tmdb, isTv, season, episode);
-      else if (host.indexOf("vidsync.pro") >= 0) mmResolveVidsync(ctx, srv, ids.tmdb);
-      else if (host.indexOf("bingr.one") >= 0) mmResolveBingr(ctx, srv, ids.tmdb, isTv, season, episode, data.title, pills.year);
-      else if (host.indexOf("filmu.in") >= 0) mmResolveFilmu(ctx, srv, ids.tmdb, isTv, season, episode);
-      else if (host.indexOf("vidbolt.xyz") >= 0) mmResolveVidbolt(ctx, srv, ids.tmdb, isTv, season, episode);
-      else {
-        var page = mmFetchText(String(srv.url || ""));
-        var found = mmScrapeM3U8(page);
-        for (var f = 0; f < found.length; f++) {
-          mmAddStream(ctx, found[f], srv.name || "Server", "HD", "m3u8", String(srv.url || ""));
-        }
-      }
+      else if (host.indexOf("vidout.pages.dev") >= 0) ctx.mid.push(srv);
+      else if (host.indexOf("vidsync.pro") >= 0) ctx.mid.push(srv);
+      else if (host.indexOf("filmu.in") >= 0) ctx.mid.push(srv);
+      else if (host.indexOf("bingr.one") >= 0) ctx.slow.push(srv);
+      else if (host.indexOf("vidbolt.xyz") >= 0) ctx.slow.push(srv);
+      else ctx.unknown.push(srv);
     } catch (e) {
       try {
         log.info("multimovies: server failed " + srv.name + ": " + (e && e.message ? e.message : e));
       } catch (e2) {}
+    }
+  }
+  // Phase 2 (only when nothing found yet): vidout/vidsync/filmu first,
+  // then unknown-server generic scrape, then bingr/vidbolt. Stop at the
+  // first resolver that yields a stream.
+  if (ctx.streams.length === 0 && mmBudget(ctx)) {
+    for (var m = 0; m < ctx.mid.length; m++) {
+      if (!mmBudget(ctx)) break;
+      var msrv = ctx.mid[m];
+      var mhost = "";
+      try {
+        var mhm = String(msrv.url || "").match(/^([a-z]+:\/\/[^\/]+)/i);
+        mhost = mhm ? mhm[1].replace(/^([a-z]+:\/\/)/i, "").toLowerCase() : "";
+      } catch (e) {
+        mhost = "";
+      }
+      try {
+        if (mhost.indexOf("vidout.pages.dev") >= 0) mmResolveVidout(ctx, msrv, ids.tmdb, isTv, season, episode);
+        else if (mhost.indexOf("vidsync.pro") >= 0) mmResolveVidsync(ctx, msrv, ids.tmdb);
+        else if (mhost.indexOf("filmu.in") >= 0) mmResolveFilmu(ctx, msrv, ids.tmdb, isTv, season, episode);
+      } catch (e) {
+        try {
+          log.info("multimovies: server failed " + msrv.name + ": " + (e && e.message ? e.message : e));
+        } catch (e2) {}
+      }
+      if (ctx.streams.length > 0) break;
+    }
+  }
+  if (ctx.streams.length === 0 && mmBudget(ctx)) {
+    for (var g = 0; g < ctx.unknown.length; g++) {
+      if (!mmBudget(ctx)) break;
+      var gsrv = ctx.unknown[g];
+      try {
+        var found = mmScrapeM3U8(mmFetchOnce(String(gsrv.url || "")));
+        for (var f = 0; f < found.length; f++) {
+          mmAddStream(ctx, found[f], gsrv.name || "Server", "HD", "m3u8", String(gsrv.url || ""));
+        }
+      } catch (e) {}
+      if (ctx.streams.length > 0) break;
+    }
+  }
+  if (ctx.streams.length === 0 && mmBudget(ctx)) {
+    for (var d = 0; d < ctx.slow.length; d++) {
+      if (!mmBudget(ctx)) break;
+      var dsrv = ctx.slow[d];
+      var dhost = "";
+      try {
+        var dhm = String(dsrv.url || "").match(/^([a-z]+:\/\/[^\/]+)/i);
+        dhost = dhm ? dhm[1].replace(/^([a-z]+:\/\/)/i, "").toLowerCase() : "";
+      } catch (e) {
+        dhost = "";
+      }
+      try {
+        if (dhost.indexOf("bingr.one") >= 0) mmResolveBingr(ctx, dsrv, ids.tmdb, isTv, season, episode, data.title, pills.year);
+        else if (dhost.indexOf("vidbolt.xyz") >= 0) mmResolveVidbolt(ctx, dsrv, ids.tmdb, isTv, season, episode);
+      } catch (e) {
+        try {
+          log.info("multimovies: slow server failed " + dsrv.name + ": " + (e && e.message ? e.message : e));
+        } catch (e2) {}
+      }
+      if (ctx.streams.length > 0) break;
     }
   }
   data.streams = ctx.streams;

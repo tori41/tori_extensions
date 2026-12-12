@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T09:18:44.375998+00:00",
+  "updatedAt": "2026-12-12T10:12:07.081173+00:00",
   "count": 105,
   "plugins": [
     {
@@ -1740,7 +1740,7 @@
       "type": "tv",
       "name": "Multimovies",
       "lang": "en",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "baseUrl": "https://m1.multimovies.bar",
       "capabilities": [
         "latest",
