@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T10:12:07.081173+00:00",
+  "updatedAt": "2026-12-13T07:15:35.542244+00:00",
   "count": 105,
   "plugins": [
     {
@@ -7,7 +7,7 @@
       "type": "anime",
       "name": "Anikoto",
       "lang": "en",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "baseUrl": "https://anikototv.to",
       "capabilities": [
         "latest",

@@ -3,7 +3,7 @@
   "name": "Anikoto",
   "type": "anime",
   "lang": "en",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minHostVersion": 2,
   "baseUrl": "https://anikototv.to",
   "entry": "plugin.js",
