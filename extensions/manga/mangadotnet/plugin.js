@@ -183,6 +183,61 @@ function mdFormatApiNumber(f) {
   return s;
 }
 
+// The API sends `chapter_number` (number OR numeric string like "1.00"),
+// never `number`. Normalize both to a clean display string.
+function mdChapterNum(v) {
+  if (typeof v === "number" && !isNaN(v)) return mdFormatApiNumber(v);
+  var s = String(v === null || v === undefined ? "" : v).trim();
+  if (/^[+-]?[\d.]+$/.test(s)) {
+    var f = parseFloat(s);
+    if (!isNaN(f)) return mdFormatApiNumber(f);
+  }
+  return s;
+}
+
+// Split into [ch, title] with no chapter number left in the title.
+// The title marker's number is stripped generically: chapter_title often
+// carries a ".0" suffix ("Chapter 39.0") while chapter_number is the int 39.
+function mdSplitChapter(num, title, vol) {
+  var n = (num || "").trim();
+  var t = (title || "").trim();
+  t = t.replace(/^(?:chapter|ch|episode|ep)\.?[\s_]*[\d.]+[a-z]?\b[\s_]*[-–—:.]*[\s_]*/i, "").trim().replace(/^[-–—:. ]+/, "").trim();
+  if (t === n) t = "";
+  var v = (vol === null || vol === undefined) ? "" : String(vol).trim();
+  if (v !== "" && /^[+-]?[\d.]+$/.test(v)) {
+    var vf = parseFloat(v);
+    v = isNaN(vf) ? "" : mdFormatApiNumber(vf);
+  }
+  if (v !== "" && v !== "0") {
+    t = t !== "" ? "Vol. " + v + " " + t : "Vol. " + v;
+  }
+  return [n, t];
+}
+
+// "2026-12-04 22:45:34.739753+00" -> ISO so Date.parse handles it.
+function mdNormalizeDate(s) {
+  s = (s || "").trim();
+  if (s === "") return "";
+  var m = s.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)\s*(.*)$/);
+  if (m) {
+    var tz = (m[3] || "").trim();
+    if (tz === "" || tz === "+00" || tz === "-00" || tz === "00:00") tz = "Z";
+    else if (/^[+-]\d{2}$/.test(tz)) tz = tz + ":00";
+    else if (/^[+-]\d{4}$/.test(tz)) tz = tz.substring(0, 3) + ":" + tz.substring(3);
+    return m[1] + "T" + m[2] + tz;
+  }
+  return s;
+}
+
+function mdScanlator(ch) {
+  var keys = ["scanlator_name", "scanlator", "group_name", "group"];
+  for (var i = 0; i < keys.length; i++) {
+    if (typeof ch[keys[i]] === "string" && ch[keys[i]].trim() !== "") return ch[keys[i]].trim();
+  }
+  if (ch.groups && ch.groups[0] && typeof ch.groups[0].name === "string") return ch.groups[0].name.trim();
+  return "";
+}
+
 function mdChapters(mangaID, mangaTitle) {
   var key = "chapters:" + mangaID;
   var cached = cache.get(key);
@@ -201,19 +256,15 @@ function mdChapters(mangaID, mangaTitle) {
   for (var i = 0; i < arr.length; i++) {
     var ch = arr[i] || {};
     var chID = ch.id + "|" + (ch.source || "") + "|" + (mangaTitle || "");
-    var chNum = (ch.number === undefined || ch.number === null) ? "" : mdFormatApiNumber(ch.number);
-    var chTitle = (typeof ch.title === "string") ? ch.title.trim() : "";
-    var scanlator = "";
-    if (typeof ch.scanlator === "string") scanlator = ch.scanlator;
-    else if (typeof ch.group === "string") scanlator = ch.group;
-    var displayName = chNum;
-    if (chTitle !== "" && chTitle.indexOf(chNum) === -1) displayName = chNum + ": " + chTitle;
-    else if (chTitle !== "") displayName = chTitle;
+    var chNum = mdChapterNum(ch.chapter_number);
+    var rawTitle = (typeof ch.chapter_title === "string") ? ch.chapter_title : ((typeof ch.title === "string") ? ch.title : "");
+    var split = mdSplitChapter(chNum, rawTitle, ch.volume_number);
+    var dateRaw = ch.date_added || ch.date || "";
     out.push({
-      ch: displayName.split("Chapter ").join("").split("Ch ").join("").split("Episode ").join(""),
-      title: "",
-      by: scanlator,
-      createdAt: mbRelativeDate(typeof ch.date === "string" ? ch.date.trim() : ""),
+      ch: split[0],
+      title: split[1],
+      by: mdScanlator(ch),
+      createdAt: mbRelativeDate(mdNormalizeDate(typeof dateRaw === "string" ? dateRaw.trim() : "")),
       chId: chID,
       url: BASE_URL + "/chapter/" + ch.id
     });
@@ -233,7 +284,7 @@ function read(chId, slug) {
     title: mangaTitle,
     slug: slug || "",
     url: BASE_URL + "/chapter/" + chapterID,
-    ch: chId || "",
+    ch: "",
     prev: null,
     next: null,
     read: []
@@ -242,8 +293,16 @@ function read(chId, slug) {
   if (body) {
     try {
       var images = JSON.parse(body);
+      if (images.manga && typeof images.manga.title === "string" && images.manga.title.trim() !== "") {
+        data.title = images.manga.title.trim();
+        if (!mangaTitle) mangaTitle = data.title;
+      }
+      // Parse the current chapter straight from the response so `ch` is
+      // correct even if the chapters-list lookup below misses.
+      var cur = images.chapter || {};
+      var curSplit = mdSplitChapter(mdChapterNum(cur.chapter_number), (typeof cur.chapter_title === "string") ? cur.chapter_title : "", cur.volume_number);
+      if (curSplit[0] !== "" || curSplit[1] !== "") data.ch = curSplit[0];
       var mangaID = String((images.manga && images.manga.id) || "");
-      data.ch = chId || "";
       var chapters = mdChapters(mangaID, mangaTitle);
       var currentIndex = -1;
       for (var i = 0; i < chapters.length; i++) {

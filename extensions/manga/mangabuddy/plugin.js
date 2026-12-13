@@ -23,6 +23,23 @@ function mbImage(cover) {
   return proxy.image(cover, BASE_URL + "/");
 }
 
+// Chapter names carry the real number ("Chapter 700.5 : Uzumaki Naruto",
+// "Vol.72 Chapter 700.1 : Book Of Thunder"); the API `number` field is only
+// a sort index, and there is no `chapter_number` field anywhere.
+// Returns [ch, title] with no chapter number left in the title.
+function mbSplitChapterName(name) {
+  var t = (name || "").trim();
+  var m = t.match(/^(?:(vol\.?\s*[\d.]+)\s+)?chapter\s+([\d.]+[a-z]?)\s*[:\-–—.]?\s*([\s\S]*)$/i);
+  if (!m) return ["", t];
+  var rest = (m[3] || "").trim().replace(/^[-–—:. ]+/, "").trim();
+  var title = rest;
+  if (m[1]) {
+    var vol = m[1].trim();
+    title = rest !== "" ? vol + " " + rest : vol;
+  }
+  return [m[2] || "", title];
+}
+
 function latest(page) {
   var p = page || "1";
   var html = http.get(BASE_URL + "/latest?page=" + p, mbHeaders());
@@ -110,9 +127,10 @@ function mbChapters(cv, id) {
   var list = (data && data.data && data.data.chapters) || [];
   for (var i = 0; i < list.length; i++) {
     var ch = list[i];
+    var split = mbSplitChapterName(ch.name || "");
     out.push({
-      ch: String(ch.chapter_number != null ? ch.chapter_number : 0),
-      title: "",
+      ch: split[0],
+      title: split[1],
       by: "",
       createdAt: mbRelativeDate(ch.updated_at || ""),
       chId: ch.url || "",
@@ -129,23 +147,26 @@ function read(chId, slug) {
   var pp = (data && data.props && data.props.pageProps) || {};
   var manga = pp.initialManga || {};
   var chapter = pp.initialChapter || {};
+  var split = mbSplitChapterName(chapter.name || "");
   var out = {
     source: SOURCE_ID,
     url: pageUrl,
-    ch: String(chapter.chapter_number != null ? chapter.chapter_number : 0),
+    ch: split[0],
     slug: slug || "",
     title: manga.name || "",
     prev: null,
     next: null,
     read: []
   };
-  var prevUrl = (pp.previousChapter && pp.previousChapter.url) || "";
-  if (prevUrl) {
-    out.prev = { ch: "", title: "", by: "", createdAt: "", chId: prevUrl, url: "" };
+  var prevCh = pp.previousChapter || {};
+  if (prevCh.url) {
+    var ps = mbSplitChapterName(prevCh.name || "");
+    out.prev = { ch: ps[0], title: ps[1], by: "", createdAt: mbRelativeDate(prevCh.date || prevCh.updated_at || ""), chId: prevCh.url, url: BASE_URL + prevCh.url };
   }
-  var nextUrl = (pp.nextChapter && pp.nextChapter.url) || "";
-  if (nextUrl) {
-    out.next = { ch: "", title: "", by: "", createdAt: "", chId: nextUrl, url: "" };
+  var nextCh = pp.nextChapter || {};
+  if (nextCh.url) {
+    var ns = mbSplitChapterName(nextCh.name || "");
+    out.next = { ch: ns[0], title: ns[1], by: "", createdAt: mbRelativeDate(nextCh.date || nextCh.updated_at || ""), chId: nextCh.url, url: BASE_URL + nextCh.url };
   }
   var images = chapter.images || [];
   for (var i = 0; i < images.length; i++) {

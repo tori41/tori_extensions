@@ -3,8 +3,9 @@
 // Host globals: BASE_URL, SOURCE_ID, http, load, proxy, cache, crawl,
 // utils, log. Cloudflare sessions + Referer are auto-injected by the host.
 // The fire-and-forget views-update POST is intentionally skipped (invisible
-// to clients). Chapter listing walks the prev/next chains via crawl.chain
-// (parallel in Go) and is cached 5 min, mirroring the Go controller.
+// to clients). Chapter listing uses POST chapter-listing-by-title-id (single
+// call, mirrors upstream MangaBall.kt getChapterList) with the old
+// prev/next crawl.chain walk kept as a fallback. Results cached 5 min.
 
 var API_URL = BASE_URL + "/api/v1";
 var COVER_BASE = "https://bulbasaur.poke-black-and-white.net/covers/";
@@ -60,18 +61,33 @@ function mbNumberToString(n) {
   return s;
 }
 
+function mbEscapeRegExp(s) {
+  return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 function mbSplitChapterTitle(numberStr, name) {
+  var num = (numberStr || "").trim();
   var t = (name || "").trim();
-  var lower = t.toLowerCase();
-  var numLower = (numberStr || "").toLowerCase().trim();
-  var prefixes = ["chapter " + numLower, "ch " + numLower, "episode " + numLower];
-  for (var i = 0; i < prefixes.length; i++) {
-    if (lower.indexOf(prefixes[i]) === 0) {
-      t = t.substring(prefixes[i].length).trim();
-      t = t.replace(/^[-–—:. ]+/, "").trim();
-      break;
-    }
+  if (t === "") return [numberStr, ""];
+  // Preserve a leading volume marker ("Vol. 2") so same-number chapters
+  // from different volumes stay distinguishable; it is not a chapter number.
+  var vol = "";
+  var vm = t.match(/^vol\.?\s*[\d.]+\s+/i);
+  if (vm) {
+    vol = vm[0].trim();
+    t = t.substring(vm[0].length).trim();
   }
+  // Strip a leading chapter-number marker: "Chapter 12", "Ch. 12", "Ch 12",
+  // "Episode 12", "Ep. 12", "Ep 12", with optional trailing separators.
+  if (num !== "") {
+    var re = new RegExp("^(?:chapter|ch|episode|ep)\\.?\\s*" + mbEscapeRegExp(num) + "\\b\\s*[-–—:.]*\\s*", "i");
+    t = t.replace(re, "").trim();
+    // Bare number as the whole name ("12") carries no title text.
+    if (t === num) t = "";
+  }
+  t = t.replace(/^[-–—:. ]+/, "").trim();
+  if (vol !== "" && t !== "") t = vol + " " + t;
+  else if (vol !== "" && t === "") t = vol;
   return [numberStr, t];
 }
 
@@ -222,12 +238,67 @@ function chaptersList(slug) {
   return mbChaptersFull(titleId);
 }
 
-function mbChaptersFull(titleId) {
-  titleId = (titleId || "").trim();
-  if (titleId === "") return [];
-  var key = "chapters:" + titleId;
-  var cached = cache.get(key);
-  if (cached) return cached;
+function mbMapChapterEntry(ch) {
+  if (!ch || !ch.id) return null;
+  if (ch.lang !== undefined && ch.lang !== null && ch.lang !== "" && ch.lang !== "en") return null;
+  var numberStr = mbNumberToString(ch.number);
+  if (numberStr === "") numberStr = "0";
+  var split = mbSplitChapterTitle(numberStr, ch.name || "");
+  var groupName = (ch.group && ch.group.name) ? String(ch.group.name).trim() : "";
+  var createdRaw = ch.created_at !== undefined && ch.created_at !== null ? ch.created_at : (ch.createdAt || "");
+  return {
+    ch: split[0],
+    title: split[1],
+    by: groupName,
+    createdAt: mbRelativeDate(mbNormalizeDate(String(createdRaw).trim())),
+    chId: String(ch.id).trim(),
+    url: BASE_URL + "/chapter-detail/" + String(ch.id).trim()
+  };
+}
+
+function mbSortChaptersDesc(out) {
+  out.sort(function (a, b) {
+    var fa = parseFloat(a.ch), fb = parseFloat(b.ch);
+    if (!isNaN(fa) && !isNaN(fb)) return fb - fa;
+    if (a.ch < b.ch) return 1;
+    if (a.ch > b.ch) return -1;
+    return 0;
+  });
+  return out;
+}
+
+// Primary path: single POST returning the whole chapter list, mirroring
+// upstream MangaBall.kt getChapterList. Unlike prev/next chain-walking this
+// cannot drop chapters on side branches or non-English nodes.
+function mbChaptersViaListing(titleId) {
+  var body = "";
+  try {
+    body = http.post(
+      API_URL + "/chapter/chapter-listing-by-title-id",
+      JSON.stringify({ title_id: titleId }),
+      { headers: { "Content-Type": "application/json" } }
+    );
+  } catch (e) {
+    return [];
+  }
+  if (!body) return [];
+  var data = null;
+  try {
+    data = JSON.parse(body);
+  } catch (e) {
+    return [];
+  }
+  var items = (data && data.data) || [];
+  var out = [];
+  for (var i = 0; i < items.length; i++) {
+    var mapped = mbMapChapterEntry(items[i]);
+    if (mapped) out.push(mapped);
+  }
+  return mbSortChaptersDesc(out);
+}
+
+// Fallback path: walk prev/next chains from both ends (old behavior).
+function mbChaptersViaChain(titleId) {
   var d = mbTitleDetailById(titleId);
   var latestID = ((d.latest_chapter_id) || "").trim();
   var firstID = ((d.first_chapter_id) || "").trim();
@@ -237,40 +308,45 @@ function mbChaptersFull(titleId) {
   if (!(limit >= 1) || limit > 3000) limit = 3000;
   var starts = [latestID];
   if (firstID !== "" && firstID !== latestID) starts.push(firstID);
-  var nodes = crawl.chain({
-    starts: starts,
-    prefix: API_URL + "/chapter-detail?chapter_id=",
-    prev: "data.chapter.prev_chapter",
-    next: "data.chapter.next_chapter",
-    limit: limit
-  });
+  var nodes = [];
+  try {
+    nodes = crawl.chain({
+      starts: starts,
+      prefix: API_URL + "/chapter-detail?chapter_id=",
+      prev: "data.chapter.prev_chapter",
+      next: "data.chapter.next_chapter",
+      limit: limit
+    });
+  } catch (e) {
+    return [];
+  }
   var out = [];
   for (var i = 0; i < nodes.length; i++) {
     var ch = nodes[i] && nodes[i].data && nodes[i].data.chapter;
-    if (!ch || !ch.id) continue;
-    if (ch.lang !== undefined && ch.lang !== null && ch.lang !== "" && ch.lang !== "en") continue;
-    var numberStr = mbNumberToString(ch.number);
-    if (numberStr === "") numberStr = "0";
-    var split = mbSplitChapterTitle(numberStr, ch.name || "");
-    var groupName = (ch.group && ch.group.name) ? String(ch.group.name).trim() : "";
-    out.push({
-      ch: split[0],
-      title: split[1],
-      by: groupName,
-      createdAt: mbRelativeDate(mbNormalizeDate((ch.created_at || "").trim())),
-      chId: String(ch.id).trim(),
-      url: BASE_URL + "/chapter-detail/" + String(ch.id).trim()
-    });
+    var mapped = mbMapChapterEntry(ch);
+    if (mapped) out.push(mapped);
   }
-  out.sort(function (a, b) {
-    var fa = parseFloat(a.ch), fb = parseFloat(b.ch);
-    if (!isNaN(fa) && !isNaN(fb)) return fb - fa;
-    if (a.ch < b.ch) return 1;
-    if (a.ch > b.ch) return -1;
-    return 0;
-  });
-  if (out.length > 0) cache.set(key, out, 300);
-  return out;
+  return mbSortChaptersDesc(out);
+}
+
+function mbChaptersFull(titleId) {
+  titleId = (titleId || "").trim();
+  if (titleId === "") return [];
+  var key = "chapters:" + titleId;
+  try {
+    var cached = cache.get(key);
+    if (cached) return cached;
+  } catch (e) {}
+  var listed = mbChaptersViaListing(titleId);
+  if (listed && listed.length > 0) {
+    try { cache.set(key, listed, 300); } catch (e) {}
+    return listed;
+  }
+  var fb = mbChaptersViaChain(titleId);
+  if (fb && fb.length > 0) {
+    try { cache.set(key, fb, 300); } catch (e) {}
+  }
+  return fb || [];
 }
 
 function mbTitleDetailById(titleId) {

@@ -3,7 +3,7 @@
   "name": "Manga Ball",
   "type": "manga",
   "lang": "en",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minHostVersion": 2,
   "baseUrl": "https://mangaball.net",
   "entry": "plugin.js",

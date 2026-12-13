@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T09:03:33.999327+00:00",
+  "updatedAt": "2026-12-13T11:01:44.724427+00:00",
   "count": 106,
   "plugins": [
     {
@@ -1082,7 +1082,7 @@
       "type": "manga",
       "name": "Manga Ball",
       "lang": "en",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "baseUrl": "https://mangaball.net",
       "capabilities": [
         "latest",
@@ -1102,7 +1102,7 @@
       "type": "manga",
       "name": "MangaK",
       "lang": "en",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "baseUrl": "https://mangak.io",
       "capabilities": [
         "latest",
@@ -1138,7 +1138,7 @@
       "type": "manga",
       "name": "MangaDotNet",
       "lang": "en",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "baseUrl": "https://mangadot.net",
       "capabilities": [
         "latest",
