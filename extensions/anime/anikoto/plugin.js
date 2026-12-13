@@ -471,8 +471,18 @@ function akWithTypeParam(url, audioType) {
   return url + (url.indexOf("?") >= 0 ? "&" : "?") + "t=" + audioType;
 }
 
+// CDN hotlink check requires the referer to be the embed/API host ROOT
+// (deep embed-page referers 403 on nexabloom/nekotube/crystaldrift).
+function akRootReferer(url, fallback) {
+  var m = String(url || "").match(/^https?:\/\/[^\/]+/);
+  if (m) return m[0] + "/";
+  if (fallback) return fallback;
+  return akSite() + "/";
+}
+
 // akResolveMegaPlay mirrors MegaPlayResolver.resolveStream + emitLinks.
-// Returns {m3u8, subtitles[]} or null.
+// Returns {m3u8, subtitles[], audioType, cdnReferer} or null. cdnReferer is
+// the API host root the CDN accepts as Referer (deep URLs 403).
 function akResolveMegaPlay(embedUrl, referer) {
   var mHost = String(embedUrl || "").match(/^https?:\/\/([^\/]+)/);
   if (!mHost) return null;
@@ -501,7 +511,7 @@ function akResolveMegaPlay(embedUrl, referer) {
   if (dm && dm[1] !== host) altHost = dm[1];
   var hosts = [host];
   if (altHost) hosts.push(altHost);
-  var m3u8 = null, subtitles = [];
+  var m3u8 = null, subtitles = [], cdnBase = null;
   for (var hi = 0; hi < hosts.length && !m3u8; hi++) {
     var base = "https://" + hosts[hi];
     var ajaxHeaders = {
@@ -528,6 +538,7 @@ function akResolveMegaPlay(embedUrl, referer) {
         m3u8 = akMpResolveEnc(root.enc, base);
       }
       if (m3u8) {
+        cdnBase = base;
         var tracks = root.tracks;
         if (tracks && tracks.length !== undefined) {
           for (var ti = 0; ti < tracks.length; ti++) {
@@ -541,7 +552,7 @@ function akResolveMegaPlay(embedUrl, referer) {
     }
   }
   if (!m3u8) return null;
-  return { m3u8: m3u8, subtitles: subtitles, audioType: audioType };
+  return { m3u8: m3u8, subtitles: subtitles, audioType: audioType, cdnReferer: cdnBase ? cdnBase + "/" : akRootReferer(embedUrl, null) };
 }
 
 // ---------------------------------------------------------------------------
@@ -811,7 +822,8 @@ function akHumanizeSlug(slug) {
   }).join(" ");
 }
 
-function akPushStreams(data, m3u8, subtitles, referer, label, audioType) {
+function akPushStreams(data, m3u8, subtitles, referer, label, audioType, cdnReferer) {
+  var cdnRef = cdnReferer || akRootReferer(referer, null);
   (subtitles || []).forEach(function (sub) {
     if (!sub || !sub.url) return;
     var exists = false;
@@ -822,7 +834,7 @@ function akPushStreams(data, m3u8, subtitles, referer, label, audioType) {
   });
   var signed = "";
   try { signed = akSignUrl(m3u8); } catch (e) { signed = m3u8; }
-  var playHeaders = { "User-Agent": AK_UA, "Referer": referer };
+  var playHeaders = { "User-Agent": AK_UA, "Referer": cdnRef };
   var masterText = "";
   try { masterText = http.get(signed, { headers: playHeaders }); } catch (e) { masterText = ""; }
   var hasAudioRendition = masterText !== "" && /#EXT-X-MEDIA:TYPE=AUDIO[^\r\n]*URI="/.test(masterText);
@@ -833,7 +845,7 @@ function akPushStreams(data, m3u8, subtitles, referer, label, audioType) {
     var single = "";
     try { single = akSignUrl(akWithTypeParam(m3u8, audioType)); } catch (e) { single = m3u8; }
     var url = single;
-    try { url = proxy.m3u8(single, { referer: referer }); } catch (e) { url = single; }
+    try { url = proxy.m3u8(single, { referer: cdnRef }); } catch (e) { url = single; }
     data.streams.push({ url: url, name: label, quality: best > 0 ? String(best) + "p" : "Auto", type: "m3u8" });
     return;
   }
@@ -843,7 +855,7 @@ function akPushStreams(data, m3u8, subtitles, referer, label, audioType) {
       var su = "";
       try { su = akSignUrl(v.url); } catch (e) { su = v.url; }
       var pu = su;
-      try { pu = proxy.m3u8(su, { referer: referer }); } catch (e) { pu = su; }
+      try { pu = proxy.m3u8(su, { referer: cdnRef }); } catch (e) { pu = su; }
       data.streams.push({
         url: pu, name: label,
         quality: v.quality ? String(v.quality) + "p" : "Auto", type: "m3u8"
@@ -852,7 +864,7 @@ function akPushStreams(data, m3u8, subtitles, referer, label, audioType) {
     return;
   }
   var fallback = signed;
-  try { fallback = proxy.m3u8(signed, { referer: referer }); } catch (e) { fallback = signed; }
+  try { fallback = proxy.m3u8(signed, { referer: cdnRef }); } catch (e) { fallback = signed; }
   data.streams.push({ url: fallback, name: label, quality: "Auto", type: "m3u8" });
 }
 
@@ -870,7 +882,8 @@ function akResolveEmbed(embedUrl, referer, audioType, label, data) {
   var hashed = akHashM3u8(url);
   if (hashed) {
     var hu = hashed;
-    try { hu = proxy.m3u8(hashed, { referer: url }); } catch (e) { hu = hashed; }
+    var hRef = akRootReferer(url, referer);
+    try { hu = proxy.m3u8(hashed, { referer: hRef }); } catch (e) { hu = hashed; }
     data.streams.push({ url: hu, name: label, quality: "Auto", type: "m3u8" });
     return true;
   }
@@ -881,7 +894,7 @@ function akResolveEmbed(embedUrl, referer, audioType, label, data) {
   if (isMega) {
     var res = akResolveMegaPlay(url, referer);
     if (res && res.m3u8) {
-      akPushStreams(data, res.m3u8, res.subtitles, url, label, res.audioType || audioType);
+      akPushStreams(data, res.m3u8, res.subtitles, url, label, res.audioType || audioType, res.cdnReferer);
       return true;
     }
     return false;

@@ -187,7 +187,9 @@ function vgHtmlUnescape(s) {
 
 function vgB64Once(enc) {
   try {
-    var out = utils.base64Decode(String(enc || "").trim());
+    var s = String(enc || "").trim().replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4 !== 0) s += "=";
+    var out = utils.base64Decode(s);
     return out || "";
   } catch (e) {
     return "";
@@ -356,11 +358,8 @@ function vgCollectButtons(scopeSel, group) {
 
 function vgParseDetail(html) {
   var doc = load(html);
-  var content = doc(".entry-content");
-  try { if (content.length() === 0) content = doc(".post-content"); } catch (e) {}
-  try { if (content.length() === 0) content = doc("article"); } catch (e) {}
-  var hasContent = true;
-  try { hasContent = content.length() > 0; } catch (e) { hasContent = false; }
+  // Download-button scope is resolved per-candidate below (entry-content,
+  // post-content, main, article) — the live theme nests them differently.
 
   var rawTitle = "";
   try {
@@ -450,15 +449,15 @@ function vgParseDetail(html) {
     var n = parseInt(m[1], 10);
     return isNaN(n) ? 1 : n;
   }
-  function blockFor(num, label) {
-    for (var i = 0; i < seasons.length; i++) if (seasons[i].number === num) return seasons[i];
+  function blockForIn(arr, num, label) {
+    for (var i = 0; i < arr.length; i++) if (arr[i].number === num) return arr[i];
     var b = { title: label, number: num, groups: [] };
-    seasons.push(b);
+    arr.push(b);
     return b;
   }
   function isQuality(text) { return /(480p|720p|1080p|2160p|4K|60FPS)/i.test(String(text || "")); }
 
-  function walkScope(cEl) {
+  function walkScopeInto(cEl, out) {
     var headerPos = {};
     try {
       cEl.children("h1,h2,h3,h4,h5").each(function (hi, hel) {
@@ -469,28 +468,27 @@ function vgParseDetail(html) {
     } catch (e) {}
     var openSeason = null;
     var currentGroup = null;
-    function flushCurrent() { currentGroup = null; }
     try {
       cEl.children().each(function (idx, child) {
         if (headerPos[idx] !== undefined) {
-          flushCurrent();
+          currentGroup = null;
           var label = String(headerPos[idx] || "").replace(/\s+/g, " ").trim();
           if (label === "" || skipHead.test(label)) return;
           if (/download/i.test(label)) return;
           var num = seasonNumOf(label);
           var hasQ = isQuality(label);
           if (num !== null && hasQ) {
-            var block = blockFor(num, label);
+            var block = blockForIn(out.seasons, num, label);
             var g = { label: label, links: [] };
             block.groups.push(g);
             currentGroup = g;
             openSeason = null;
           } else if (num !== null) {
-            openSeason = blockFor(num, label);
+            openSeason = blockForIn(out.seasons, num, label);
           } else if (hasQ) {
             var g2 = { label: label, links: [] };
             if (openSeason) openSeason.groups.push(g2);
-            else movieGroups.push(g2);
+            else out.movieGroups.push(g2);
             currentGroup = g2;
           }
           return;
@@ -498,56 +496,85 @@ function vgParseDetail(html) {
         if (currentGroup) vgCollectButtons(child, currentGroup);
       });
     } catch (e) {}
-    flushCurrent();
   }
 
-  var walked = false;
-  try {
-    if (hasContent) {
-      content.each(function (ci, cEl) { walked = true; walkScope(cEl); });
-    }
-  } catch (e) {}
-  if (!walked) {
-    var openSeason2 = null;
-    var cur2 = null;
+  function vgCountLinks(box) {
+    var n = 0;
+    (box.movieGroups || []).forEach(function (g) { n += ((g.links || []).length); });
+    (box.seasons || []).forEach(function (s) { ((s.groups || [])).forEach(function (g) { n += ((g.links || []).length); }); });
+    return n;
+  }
+
+  // The download buttons live in whichever subtree the theme uses
+  // (.entry-content, .post-content, main, or article — main on the live
+  // vegamoviez.cv theme). Walk every candidate and keep the richest one.
+  var scopeSels = [".entry-content", ".post-content", "main", "article"];
+  var bestBox = null, bestN = -1;
+  for (var sci = 0; sci < scopeSels.length; sci++) {
+    var box = { seasons: [], movieGroups: [] };
+    var cnt = 0;
+    try {
+      var scope = doc(scopeSels[sci]);
+      try { cnt = scope.length(); } catch (e) { cnt = 0; }
+      if (cnt > 0) {
+        scope.each(function (ci, cEl) { walkScopeInto(cEl, box); });
+      }
+    } catch (e) {}
+    var bn = vgCountLinks(box);
+    if (bn > bestN) { bestN = bn; bestBox = box; }
+  }
+  if (bestBox && bestN > 0) {
+    seasons = bestBox.seasons;
+    movieGroups = bestBox.movieGroups;
+  } else {
+    // Nothing anywhere — rescan all headings globally, collecting only
+    // within each heading's parent up to the next heading (hard stop, no
+    // bleed into the following quality section).
+    seasons = [];
+    movieGroups = [];
     try {
       doc("h1,h2,h3,h4,h5").each(function (i, head) {
         var label = String(head.text() || "").replace(/\s+/g, " ").trim();
-        if (label === "" || skipHead.test(label)) { cur2 = null; return; }
-        if (/download/i.test(label)) { cur2 = null; return; }
+        if (label === "" || skipHead.test(label)) return;
+        if (/download/i.test(label)) return;
         var num = seasonNumOf(label);
         var hasQ = isQuality(label);
+        var g = null;
         if (num !== null && hasQ) {
-          var b = blockFor(num, label);
-          var g = { label: label, links: [] };
+          var b = blockForIn(seasons, num, label);
+          g = { label: label, links: [] };
           b.groups.push(g);
-          cur2 = g;
-          openSeason2 = null;
-          var nx = null;
-          try { nx = head.next(); } catch (e) { nx = null; }
-          var st = 0;
-          while (nx && nx.length() > 0 && st < 6) {
-            vgCollectButtons(nx, g);
-            try { nx = nx.next(); } catch (e) { nx = null; }
-            st++;
-          }
-          cur2 = null;
         } else if (num !== null) {
-          openSeason2 = blockFor(num, label);
-          cur2 = null;
+          blockForIn(seasons, num, label);
+          return;
         } else if (hasQ) {
-          var g2 = { label: label, links: [] };
-          if (openSeason2) openSeason2.groups.push(g2);
-          else movieGroups.push(g2);
-          var nx2 = null;
-          try { nx2 = head.next(); } catch (e) { nx2 = null; }
-          var st2 = 0;
-          while (nx2 && nx2.length() > 0 && st2 < 6) {
-            vgCollectButtons(nx2, g2);
-            try { nx2 = nx2.next(); } catch (e) { nx2 = null; }
-            st2++;
-          }
+          g = { label: label, links: [] };
+          movieGroups.push(g);
+        } else {
+          return;
         }
+        var par = null;
+        try { par = head.parent(); } catch (e) { par = null; }
+        if (!par) return;
+        var hpos = {};
+        try {
+          par.children("h1,h2,h3,h4,h5").each(function (hi, hel) {
+            var ix = -1;
+            try { ix = hel.prevAll().length(); } catch (e) { ix = -1; }
+            if (ix >= 0) hpos[ix] = true;
+          });
+        } catch (e) {}
+        var myIx = -1;
+        try { myIx = head.prevAll().length(); } catch (e) { myIx = -1; }
+        var stopped = false;
+        try {
+          par.children().each(function (idx, child) {
+            if (stopped) return;
+            if (idx <= myIx) return;
+            if (hpos[idx] !== undefined) { stopped = true; return; }
+            vgCollectButtons(child, g);
+          });
+        } catch (e) {}
       });
     } catch (e) {}
   }

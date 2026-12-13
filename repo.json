@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T07:40:22.632455+00:00",
+  "updatedAt": "2026-12-13T08:44:35.204381+00:00",
   "count": 106,
   "plugins": [
     {
@@ -7,7 +7,7 @@
       "type": "anime",
       "name": "Anikoto",
       "lang": "en",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "baseUrl": "https://anikototv.to",
       "capabilities": [
         "latest",
@@ -1829,7 +1829,7 @@
       "type": "tv",
       "name": "Rogmovies",
       "lang": "en",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "baseUrl": "https://rogmovies.autos",
       "capabilities": [
         "latest",
@@ -1880,7 +1880,7 @@
       "type": "tv",
       "name": "VegaMovies",
       "lang": "en",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "baseUrl": "https://vegamovies.lease",
       "capabilities": [
         "latest",
