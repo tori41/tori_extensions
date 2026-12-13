@@ -654,6 +654,7 @@ function info(slug, page, limit) {
       seasons = [{ title: detail.title, number: fb, groups: detail.movieGroups }];
     }
     var eps = [];
+    var sgList = [];
     for (var si = 0; si < seasons.length; si++) {
       var season = seasons[si];
       var groups = (season.groups || []).map(function (g) {
@@ -664,35 +665,36 @@ function info(slug, page, limit) {
       for (var gi = 0; gi < groups.length && !probeUrl; gi++) {
         if (groups[gi].urls.length > 0) probeUrl = groups[gi].urls[0];
       }
+      sgList.push({ number: season.number, groups: groups, probe: probeUrl });
+    }
+    // One concurrent fan-out for all season probes (was sequential).
+    var probePages = vgFetchDrivePages(sgList.map(function (s) { return s.probe || ""; }));
+    sgList.forEach(function (sg, sgi) {
       var numbers = [];
-      if (probeUrl) {
-        try {
-          var dp = vgFetchDrivePage(probeUrl);
-          if (dp && dp.episodes) {
-            for (var k in dp.episodes) {
-              var n = parseInt(k, 10);
-              if (!isNaN(n)) numbers.push(n);
-            }
-            numbers.sort(function (a, b) { return a - b; });
-          }
-        } catch (e) {}
+      var dp = probePages[sgi];
+      if (dp && dp.episodes) {
+        for (var k in dp.episodes) {
+          var n = parseInt(k, 10);
+          if (!isNaN(n)) numbers.push(n);
+        }
+        numbers.sort(function (a, b) { return a - b; });
       }
       if (numbers.length === 0) {
         eps.push({
-          ep: "S" + season.number + ":E1", title: "Season " + season.number + " Pack",
+          ep: "S" + sg.number + ":E1", title: "Season " + sg.number + " Pack",
           by: "", createdAt: "", url: pageUrl,
-          epId: JSON.stringify({ groups: groups, season: season.number, episode: null })
+          epId: JSON.stringify({ groups: sg.groups, season: sg.number, episode: null })
         });
       } else {
         numbers.forEach(function (n) {
           eps.push({
-            ep: "S" + season.number + ":E" + n, title: "Episode " + n,
+            ep: "S" + sg.number + ":E" + n, title: "Episode " + n,
             by: "", createdAt: "", url: pageUrl,
-            epId: JSON.stringify({ groups: groups, season: season.number, episode: n })
+            epId: JSON.stringify({ groups: sg.groups, season: sg.number, episode: n })
           });
         });
       }
-    }
+    });
     eps.sort(function (a, b) {
       function k(ep) {
         var m = String(ep || "").match(/^S(\d+):E(\d+)$/);
@@ -718,24 +720,43 @@ function info(slug, page, limit) {
   return data;
 }
 
-function vgFetchDrivePage(url) {
-  var u = vgToLive(String(url || ""));
-  if (u === "") return null;
-  var ckey = "drive:" + u;
-  try {
-    var hit = cache.get(ckey);
-    if (hit && typeof hit === "object" && (hit.servers || hit.episodes)) return hit;
-  } catch (e) {}
-  var body = http.get(u, { headers: { Referer: "https://nexdrive.beer/" } });
-  if (!body) {
-    try { body = http.get(u); } catch (e) { body = ""; }
+function vgFetchDrivePages(urls) {
+  var out = [];
+  var missPos = [], missUrls = [];
+  (urls || []).forEach(function (raw) {
+    var u = vgToLive(String(raw || ""));
+    if (u === "") { out.push(null); return; }
+    var hit = null;
+    try {
+      hit = cache.get("drive:" + u);
+      if (!(hit && typeof hit === "object" && (hit.servers || hit.episodes))) hit = null;
+    } catch (e) { hit = null; }
+    if (hit) { out.push(hit); return; }
+    out.push(null);
+    missPos.push(out.length - 1);
+    missUrls.push(u);
+  });
+  if (missUrls.length > 0) {
+    var bodies = [];
+    try {
+      bodies = http.getAll(missUrls, { headers: { Referer: "https://nexdrive.beer/", "User-Agent": VG_UA } }) || [];
+    } catch (e) { bodies = []; }
+    for (var k = 0; k < missPos.length; k++) {
+      var body = bodies[k] || "";
+      var page = null;
+      if (body !== "" && !/file (is )?deleted|not found/i.test(body)) {
+        try { page = vgParseDrivePage(body); } catch (e) { page = null; }
+      }
+      if (page) { try { cache.set("drive:" + missUrls[k], page, 300); } catch (e) {} }
+      out[missPos[k]] = page;
+    }
   }
-  if (!body) return null;
-  if (/file (is )?deleted|not found/i.test(body)) return null;
-  var page = vgParseDrivePage(body);
-  if (!page) return null;
-  try { cache.set(ckey, page, 300); } catch (e) {}
-  return page;
+  return out;
+}
+
+function vgFetchDrivePage(url) {
+  var pages = vgFetchDrivePages([url]);
+  return pages.length > 0 ? pages[0] : null;
 }
 
 function vgParseDrivePage(html) {
@@ -1172,6 +1193,128 @@ function vgTargetsOf(page, episode) {
   return page.servers || [];
 }
 
+function vgPushUniqueServer(arr, name, url, m) {
+  if (!url || url.indexOf("http") !== 0) return;
+  for (var i = 0; i < arr.length; i++) if (arr[i].url === url) return;
+  arr.push({ name: name, url: url, tier: (m && m.tier) || 0, lang: (m && m.lang) || "", dv: !!(m && m.dv) });
+}
+
+function vgBatchGet(urls, headers) {
+  if (!urls || urls.length === 0) return [];
+  try {
+    var out = http.getAll(urls, { headers: headers || { "User-Agent": VG_UA } }) || [];
+    while (out.length < urls.length) out.push("");
+    return out;
+  } catch (e) {
+    var z = [];
+    for (var i = 0; i < urls.length; i++) z.push("");
+    return z;
+  }
+}
+
+function vgServersFromPageHtml(html, servers, gpSink, slowSink, fastSink, parentMeta, setMeta) {
+  if (!html) return;
+  var pm = String(html).match(/var\s+pxl\s*=\s*["']([^"']+)["']/);
+  if (pm && pm[1].indexOf("http") === 0 && pm[1].indexOf("pixeldrain") >= 0) {
+    vgPushUniqueServer(servers, "PixelDrain", vgPixelApi(pm[1]), parentMeta);
+  }
+  try {
+    load(html)("a[href]").each(function (i, a) {
+      var href = (a.attr("href") || "").trim();
+      if (href === "" || href.indexOf("http") !== 0) return;
+      if (VG_BUTTON_JUNK.test(href)) return;
+      var label = "";
+      try { label = a.find("button").text() || ""; } catch (e) {}
+      if (label === "") label = a.text() || "";
+      label = String(label).replace(/\s+/g, " ").trim();
+      if (label === "") return;
+      var name = vgServerNameOf(label, href);
+      var hl = href.toLowerCase();
+      if (!name) {
+        if (hl.indexOf("gpdl") >= 0) name = "10Gbps";
+        else if (hl.indexOf("gofile") >= 0) name = "GoFile";
+        else if (hl.indexOf("filepress") >= 0 || hl.indexOf("filebee") >= 0 || hl.indexOf("fpgo") >= 0) name = "Filepress";
+        else if (hl.indexOf("vegadrive") >= 0) name = "V-Drive";
+        else if (hl.indexOf("fastdl") >= 0) name = "G-Direct";
+        else return;
+      }
+      if (name === "PixelDrain") { vgPushUniqueServer(servers, name, vgPixelApi(href), parentMeta); return; }
+      if (name === "10Gbps" || hl.indexOf("gpdl") >= 0) {
+        if (gpSink.indexOf(href) < 0) { gpSink.push(href); if (setMeta) { try { setMeta(href, parentMeta); } catch (e) {} } }
+        return;
+      }
+      if (name === "GoFile") { slowSink.push({ kind: "gofile", url: href }); if (setMeta) { try { setMeta(href, parentMeta); } catch (e) {} } return; }
+      if (name === "Filepress") { slowSink.push({ kind: "filepress", url: href }); if (setMeta) { try { setMeta(href, parentMeta); } catch (e) {} } return; }
+      if (hl.indexOf("vegadrive") >= 0 || name === "V-Drive") { slowSink.push({ kind: "vegadrive", url: href }); if (setMeta) { try { setMeta(href, parentMeta); } catch (e) {} } return; }
+      if (name === "G-Direct" || hl.indexOf("fastdl") >= 0) {
+        if (fastSink.indexOf(href) < 0) { fastSink.push(href); if (setMeta) { try { setMeta(href, parentMeta); } catch (e) {} } }
+        return;
+      }
+      vgPushUniqueServer(servers, name, href, parentMeta);
+    });
+  } catch (e) {}
+}
+
+function vgParseFastdlBody(body) {
+  var b = String(body || "");
+  if (b === "") return "";
+  var m = b.match(/var\s+reurl\s*=\s*"([^"]+)"/);
+  var reurl = m ? m[1] : "";
+  if (reurl === "") {
+    var m2 = b.match(/'(https:\/\/fastdl[^']*dl\.php\?link=[^']+)'/);
+    if (m2) reurl = m2[1];
+  }
+  if (reurl === "") return "";
+  var carrier = reurl;
+  var rm = reurl.match(/[?&]r=([A-Za-z0-9+/=_-]+)/);
+  if (rm) {
+    var dec = vgB64Once(rm[1]);
+    if (dec !== "") carrier = dec;
+  }
+  var em = carrier.match(/link=(https?:\/\/[^&"']+)/);
+  if (!em) return "";
+  var direct = em[1];
+  try { direct = decodeURIComponent(direct); } catch (e) {}
+  return direct.indexOf("http") === 0 ? direct : "";
+}
+
+function vgVcloudTargetFromBody(body, pageUrl) {
+  var b = String(body || "");
+  if (b === "") return { target: "", hop: "" };
+  var m = b.match(/var\s+url\s*=\s*atob\s*\(\s*atob\s*\(\s*['"]([^'"]+)['"]/);
+  if (m) {
+    var t = vgDoubleAtob(b);
+    if (t && t.indexOf("http") === 0) return { target: t, hop: "" };
+  }
+  var pm = b.match(/var\s+url\s*=\s*['"]([^'"]+)['"]/);
+  if (pm && pm[1].indexOf("http") === 0) return { target: pm[1], hop: "" };
+  var hm = b.match(/<div[^>]*class=["'][^"']*main[^"']*["'][\s\S]*?<h4[^>]*>[\s\S]*?<a[^>]+href=["']([^"']+)["']/i);
+  if (hm) {
+    var hop = hm[1];
+    return { target: "", hop: /^https?:\/\//i.test(hop) ? hop : vgOrigin(pageUrl) + hop };
+  }
+  return { target: "", hop: "" };
+}
+
+function vgHubGenLink(body) {
+  var b = String(body || "");
+  if (b === "") return "";
+  try {
+    var doc = load(b);
+    var header = "";
+    try { header = (doc("div.card-header").text() || "").trim(); } catch (e) {}
+    if (/\.(zip|rar|7z)\s*$/i.test(header)) return "";
+    var gen = "";
+    try {
+      doc("a.btn,a[download]").each(function (i, a) {
+        if (gen !== "") return;
+        if (/generate/i.test(a.text() || "")) gen = a.attr("href") || "";
+      });
+    } catch (e) {}
+    return gen;
+  } catch (e) { return ""; }
+}
+
 function watch(epId, slugParam) {
   epId = String(epId === undefined || epId === null ? "" : epId);
   var slug = String(slugParam || "");
@@ -1218,81 +1361,253 @@ function watch(epId, slugParam) {
     pushStream(server.url, name, q, "mp4");
   }
 
-  if (groups) {
-    var driveCache = {};
-    function driveOf(u) {
-      if (driveCache[u]) return driveCache[u];
-      var p = null;
-      try { p = vgFetchDrivePage(u); } catch (e) { p = null; }
-      driveCache[u] = p;
-      return p;
-    }
-    for (var gi = 0; gi < groups.length; gi++) {
-      var g = groups[gi] || {};
-      var tier = vgQualityOf(g.label || "");
-      var lang = vgLangTagOf(g.label || "");
-      var dv = vgDvEncode(g.label || "");
-      var urls = (g.urls || []).filter(function (x, idx, arr) { return arr.indexOf(x) === idx; });
-      for (var ui = 0; ui < urls.length; ui++) {
-        var page = driveOf(urls[ui]);
-        if (!page) continue;
-        var targets = vgTargetsOf(page, episode);
-        for (var ti = 0; ti < targets.length; ti++) {
-          var href = targets[ti][1];
-          if (/nexdrive/i.test(String(href || ""))) {
-            var nested = driveOf(href);
-            if (!nested) continue;
-            var inner = vgTargetsOf(nested, episode);
-            for (var ni = 0; ni < inner.length; ni++) {
-              var servers = [];
-              try { servers = vgResolve(inner[ni][1]); } catch (e) { servers = []; }
-              for (var si = 0; si < servers.length; si++) pushResolved(servers[si], tier, lang, dv);
-            }
-          } else {
-            var servers2 = [];
-            try { servers2 = vgResolve(href); } catch (e) { servers2 = []; }
-            if (servers2.length === 0) {
-              var m = String(href).match(/(1080p|720p|480p|2160p|4K)/i);
-              pushStream(href, "Direct Link", m ? m[1].toUpperCase() : (tier > 0 ? tier + "p" : "HD"), "direct");
-            } else {
-              for (var sj = 0; sj < servers2.length; sj++) pushResolved(servers2[sj], tier, lang, dv);
-            }
-          }
-        }
-      }
-      if (data.streams.length >= 30) break;
-    }
-  } else {
-    legacyUrls.forEach(function (rawUrl) {
-      var lower = String(rawUrl).toLowerCase();
-      if (lower.indexOf("vcloud") >= 0 || lower.indexOf("hubcloud") >= 0 || vgIsServerLink(rawUrl)) {
-        var servers = [];
-        try { servers = vgResolve(rawUrl); } catch (e) { servers = []; }
-        if (servers.length === 0) {
-          try {
-            var ex = proxy.video("hubcloud", rawUrl);
-            if (ex && ex.source && ex.source.length > 0) {
-              ex.source.forEach(function (s) { pushStream(s.url, s.name || "HubCloud", s.quality || s.name || "HD", s.type || "mp4"); });
-              return;
-            }
-          } catch (e) {}
-          var m = String(rawUrl).match(/(1080p|720p|480p|2160p|4K)/i);
-          pushStream(rawUrl, "Direct Link", m ? m[1].toUpperCase() : "HD", "direct");
-        } else {
-          servers.forEach(function (sv) { pushStream(sv.url, sv.name, "HD", "mp4"); });
-        }
-      } else {
-        try {
-          var ex2 = proxy.video("hubcloud", rawUrl);
-          if (ex2 && ex2.source && ex2.source.length > 0) {
-            ex2.source.forEach(function (s) { pushStream(s.url, s.name || "HubCloud", s.quality || s.name || "HD", s.type || "mp4"); });
-            return;
-          }
-        } catch (e) {}
-        var m2 = String(rawUrl).match(/(1080p|720p|480p|2160p|4K)/i);
-        pushStream(rawUrl, "Direct Link", m2 ? m2[1].toUpperCase() : "HD", "direct");
-      }
+  // Batched pipeline: drive pages -> nested pages -> per-host resolve waves.
+  // Sequential chains blew past the host call budget on slow file hosts, so
+  // every stage fans out via http.getAll; slow POST/multi-step hosts
+  // (filepress/gofile/vegadrive) only run as a capped last resort when
+  // nothing playable was found. Fake "direct" fallbacks for intermediate
+  // pages are gone — only file-like URLs are pushed without resolving.
+  var t0 = Date.now();
+  function vgTimeLeft() {
+    try { return (Date.now() - t0) < 20000; } catch (e) { return true; }
+  }
+
+  if (!groups && legacyUrls.length > 0) {
+    groups = [{ label: "", urls: legacyUrls }];
+    season = null; episode = null;
+  }
+
+  var meta = {};
+  function vgSetMeta(url, m) {
+    if (!meta[url]) meta[url] = { tier: m.tier || 0, lang: m.lang || "", dv: !!m.dv };
+  }
+  function vgMetaOf(url) { return meta[url] || { tier: 0, lang: "", dv: false }; }
+
+  var normGroups = [];
+  (groups || []).slice(0, 10).forEach(function (g) {
+    g = g || {};
+    var urls = [];
+    (g.urls || []).forEach(function (u) {
+      u = String(u || "").trim();
+      if (u !== "" && urls.indexOf(u) < 0) urls.push(u);
     });
+    urls = urls.slice(0, 5);
+    if (urls.length === 0) return;
+    normGroups.push({ tier: vgQualityOf(g.label || ""), lang: vgLangTagOf(g.label || ""), dv: vgDvEncode(g.label || ""), urls: urls });
+  });
+
+  var servers = [];
+  var GP = [], SLOW = [], BUZZ = [];
+
+  if (vgTimeLeft()) {
+    var driveUrls = [], seenD = {};
+    normGroups.forEach(function (g) {
+      g.urls.forEach(function (u) { if (!seenD[u]) { seenD[u] = true; driveUrls.push(u); } });
+    });
+    driveUrls = driveUrls.slice(0, 12);
+    var drivePages = vgFetchDrivePages(driveUrls);
+    var pageByUrl = {};
+    driveUrls.forEach(function (u, i) { pageByUrl[u] = drivePages[i]; });
+
+    var hrefList = [], seenH = {};
+    var nestedUrls = [], seenN = {};
+    function vgAddHref(href, m) {
+      href = String(href || "").trim();
+      if (href === "" || href.indexOf("http") !== 0) return;
+      vgSetMeta(href, m);
+      if (!seenH[href]) { seenH[href] = true; hrefList.push(href); }
+    }
+    normGroups.forEach(function (g) {
+      var m = { tier: g.tier, lang: g.lang, dv: g.dv };
+      g.urls.forEach(function (u) {
+        var page = pageByUrl[u];
+        if (!page) return;
+        vgTargetsOf(page, episode).forEach(function (t) {
+          var href = t[1];
+          if (/nexdrive/i.test(String(href || ""))) {
+            href = String(href).trim();
+            vgSetMeta(href, m);
+            if (!seenN[href]) { seenN[href] = true; nestedUrls.push(href); }
+          } else {
+            vgAddHref(href, m);
+          }
+        });
+      });
+    });
+    if (nestedUrls.length > 0 && vgTimeLeft()) {
+      var nestedPages = vgFetchDrivePages(nestedUrls.slice(0, 12));
+      nestedUrls.slice(0, 12).forEach(function (nu, ni) {
+        var np = nestedPages[ni];
+        if (!np) return;
+        var m = vgMetaOf(nu);
+        vgTargetsOf(np, episode).forEach(function (t) { vgAddHref(t[1], m); });
+      });
+    }
+
+    var VC = [], HUB = [], FAST = [];
+    hrefList.forEach(function (href) {
+      var hl = href.toLowerCase();
+      if (hl.indexOf("pixeldrain") >= 0) { vgPushUniqueServer(servers, "PixelDrain", vgPixelApi(href), vgMetaOf(href)); return; }
+      if (hl.indexOf(".r2.dev") >= 0) { vgPushUniqueServer(servers, "FSL", href, vgMetaOf(href)); return; }
+      if (hl.indexOf(".r2.cloudflarestorage.com") >= 0) { vgPushUniqueServer(servers, "FSLv2", href, vgMetaOf(href)); return; }
+      if (hl.indexOf("buzzserver") >= 0) { vgPushUniqueServer(servers, "BuzzServer", href, vgMetaOf(href)); BUZZ.push(href); return; }
+      if (hl.indexOf("fastdl") >= 0) { FAST.push(href); return; }
+      if (hl.indexOf("vcloud") >= 0) { VC.push(href); return; }
+      if (hl.indexOf("hubcloud") >= 0) { HUB.push(href); return; }
+      if (hl.indexOf("gpdl") >= 0 || hl.indexOf("10gbps") >= 0) { GP.push(href); return; }
+      if (hl.indexOf("gofile") >= 0) { SLOW.push({ kind: "gofile", url: href }); return; }
+      if (hl.indexOf("filepress") >= 0 || hl.indexOf("filebee") >= 0 || hl.indexOf("fpgo") >= 0) { SLOW.push({ kind: "filepress", url: href }); return; }
+      if (hl.indexOf("vegadrive") >= 0) { SLOW.push({ kind: "vegadrive", url: href }); return; }
+      if (/nexdrive/i.test(href)) return;
+      if (/\.(mp4|mkv|m3u8)(\?|#|$)/i.test(href)) vgPushUniqueServer(servers, "Direct", href, vgMetaOf(href));
+    });
+
+    var fast2 = [];
+    function vgFastWave(list) {
+      var urls = [];
+      (list || []).forEach(function (u) { if (urls.indexOf(u) < 0) urls.push(u); });
+      urls = urls.slice(0, 12);
+      if (urls.length === 0 || !vgTimeLeft()) return;
+      var bodies = vgBatchGet(urls, { "User-Agent": VG_UA, Referer: "https://nexdrive.beer/" });
+      urls.forEach(function (fu, i) {
+        var direct = vgParseFastdlBody(bodies[i] || "");
+        if (direct !== "") vgPushUniqueServer(servers, "G-Direct", direct, vgMetaOf(fu));
+      });
+    }
+    vgFastWave(FAST);
+
+    (function () {
+      var urls = [];
+      VC.forEach(function (u) { if (urls.indexOf(u) < 0) urls.push(u); });
+      urls = urls.slice(0, 12);
+      if (urls.length === 0 || !vgTimeLeft()) return;
+      var step1 = vgBatchGet(urls, { "User-Agent": VG_UA, Cookie: "xla=s4t" });
+      var tFor = [], hopPos = [], hopUrls = [];
+      urls.forEach(function (vu, i) {
+        var r = { target: "", hop: "" };
+        try { r = vgVcloudTargetFromBody(step1[i] || "", vu); } catch (e) {}
+        tFor[i] = r.target;
+        if (r.target === "" && r.hop !== "") { hopPos.push(i); hopUrls.push(r.hop); }
+      });
+      if (hopUrls.length > 0 && vgTimeLeft()) {
+        var hopBodies = vgBatchGet(hopUrls, { "User-Agent": VG_UA, Cookie: "xla=s4t" });
+        hopPos.forEach(function (pi, k) {
+          var r2 = { target: "", hop: "" };
+          try { r2 = vgVcloudTargetFromBody(hopBodies[k] || "", hopUrls[k]); } catch (e) {}
+          if (r2.target !== "") tFor[pi] = r2.target;
+        });
+      }
+      var tUrls = [], tPos = [];
+      urls.forEach(function (vu, i) {
+        if (tFor[i]) { tPos.push(i); tUrls.push(tFor[i]); }
+      });
+      if (tUrls.length > 0 && vgTimeLeft()) {
+        var tBodies = vgBatchGet(tUrls, { "User-Agent": VG_UA, Cookie: "xla=s4t", Referer: "https://nexdrive.beer/" });
+        tPos.forEach(function (pi, k) {
+          var pm = vgMetaOf(urls[pi]);
+          try { vgServersFromPageHtml(tBodies[k] || "", servers, GP, SLOW, fast2, pm, vgSetMeta); } catch (e) {}
+        });
+      }
+    })();
+
+    (function () {
+      var urls = [];
+      HUB.forEach(function (u) { if (urls.indexOf(u) < 0) urls.push(u); });
+      urls = urls.slice(0, 12);
+      if (urls.length === 0 || !vgTimeLeft()) return;
+      var bodies = vgBatchGet(urls, { "User-Agent": VG_UA });
+      var genUrls = [], genPos = [];
+      urls.forEach(function (hu, i) {
+        var g = "";
+        try { g = vgHubGenLink(bodies[i] || ""); } catch (e) {}
+        if (g !== "") {
+          var full = /^https?:\/\//i.test(g) ? g : vgOrigin(hu) + g;
+          genPos.push(i); genUrls.push(full);
+        }
+      });
+      if (genUrls.length > 0 && vgTimeLeft()) {
+        var gb = vgBatchGet(genUrls, { "User-Agent": VG_UA, Referer: "https://nexdrive.beer/" });
+        genPos.forEach(function (pi, k) {
+          var pm = vgMetaOf(urls[pi]);
+          try { vgServersFromPageHtml(gb[k] || "", servers, GP, SLOW, fast2, pm, vgSetMeta); } catch (e) {}
+        });
+      }
+      if (servers.length === 0 && vgTimeLeft()) {
+        urls.slice(0, 2).forEach(function (hu) {
+          var ex = null;
+          try { ex = proxy.video("hubcloud", hu); } catch (e) { ex = null; }
+          if (ex && ex.source && ex.source.length > 0) {
+            ex.source.forEach(function (s) {
+              var nm = vgServerNameOf(s.name || "", s.url || "") || "HubCloud";
+              vgPushUniqueServer(servers, nm, s.url || "", vgMetaOf(hu));
+            });
+          }
+        });
+      }
+    })();
+
+    vgFastWave(fast2);
+
+    (function () {
+      var urls = [];
+      GP.forEach(function (u) { if (urls.indexOf(u) < 0) urls.push(u); });
+      urls = urls.slice(0, 4);
+      for (var i = 0; i < urls.length; i++) {
+        if (!vgTimeLeft()) break;
+        var d = "";
+        try { d = vgGpdlDirect(urls[i]); } catch (e) { d = ""; }
+        if (d !== "") vgPushUniqueServer(servers, "10Gbps", d, vgMetaOf(urls[i]));
+      }
+    })();
+
+    if (vgTimeLeft()) {
+      BUZZ.slice(0, 2).forEach(function (bu) {
+        var res = null;
+        try { res = http.fetch(String(bu) + "/download", { redirect: "manual", headers: { "User-Agent": VG_UA, Referer: String(bu) } }); } catch (e) { res = null; }
+        if (!res || res.status === 0) return;
+        var hx = (res.headers && res.headers["hx-redirect"]) || "";
+        if (hx === "") return;
+        var fin = hx.indexOf("http") === 0 ? hx : vgOrigin(bu) + hx;
+        vgPushUniqueServer(servers, "BuzzServer Direct", fin, vgMetaOf(bu));
+      });
+    }
+
+    for (var si = 0; si < servers.length; si++) {
+      if (data.streams.length >= 30) break;
+      var sv = servers[si];
+      var extras = "";
+      if (sv.lang) extras += " [" + sv.lang + "]";
+      if (sv.dv) extras += " [DV]";
+      var nm = sv.tier > 0 ? sv.name + " " + sv.tier + "p" + extras : sv.name + extras;
+      var q = sv.tier > 0 ? sv.tier + "p" : "HD";
+      pushStream(sv.url, nm, q, "mp4");
+    }
+
+    if (data.streams.length === 0 && SLOW.length > 0 && vgTimeLeft()) {
+      var counts = { filepress: 0, gofile: 0, vegadrive: 0 };
+      var caps = { filepress: 2, gofile: 1, vegadrive: 1 };
+      for (var qi = 0; qi < SLOW.length; qi++) {
+        if (!vgTimeLeft()) break;
+        var item = SLOW[qi];
+        if ((counts[item.kind] || 0) >= (caps[item.kind] || 1)) continue;
+        counts[item.kind] = (counts[item.kind] || 0) + 1;
+        var out2 = "";
+        try {
+          if (item.kind === "filepress") out2 = vgFilepressDirect(item.url);
+          else if (item.kind === "gofile") out2 = vgGofileDirect(item.url);
+          else if (item.kind === "vegadrive") out2 = vgVegadriveSkydrop(item.url);
+        } catch (e) { out2 = ""; }
+        if (out2 !== "") {
+          var mm = vgMetaOf(item.url);
+          var nn = item.kind === "filepress" ? "Filepress" : (item.kind === "gofile" ? "GoFile" : "V-Drive");
+          var ex2 = "";
+          if (mm.lang) ex2 += " [" + mm.lang + "]";
+          if (mm.dv) ex2 += " [DV]";
+          pushStream(out2, mm.tier > 0 ? nn + " " + mm.tier + "p" + ex2 : nn + ex2, mm.tier > 0 ? mm.tier + "p" : "HD", "mp4");
+          if (data.streams.length >= 6) break;
+        }
+      }
+    }
   }
   return data;
 }
