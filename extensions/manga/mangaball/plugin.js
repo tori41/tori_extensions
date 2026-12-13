@@ -191,6 +191,35 @@ function info(slug, page, limit) {
   return out;
 }
 
+function mbSameGroup(a, b) {
+  var x = (a || "").trim().toLowerCase();
+  var y = (b || "").trim().toLowerCase();
+  return x !== "" && x === y;
+}
+
+// Find the nearest entry in direction `step` (-1 = newer/next, +1 = older/prev)
+// whose chapter number differs from chapters[j]. Prefers the same scanlation
+// group; falls back to the closest entry from any group. Skipping same-number
+// entries keeps prev/next from landing on another upload of the same chapter.
+function mbFindNeighbor(chapters, j, step) {
+  var cur = chapters[j];
+  var k;
+  if (cur.by && cur.by.trim() !== "") {
+    for (k = j + step; k >= 0 && k < chapters.length; k += step) {
+      if (chapters[k].ch !== cur.ch && mbSameGroup(chapters[k].by, cur.by)) return chapters[k];
+    }
+  }
+  for (k = j + step; k >= 0 && k < chapters.length; k += step) {
+    if (chapters[k].ch !== cur.ch) return chapters[k];
+  }
+  return null;
+}
+
+function mbToReadNav(entry) {
+  if (!entry) return null;
+  return { chId: entry.chId, url: entry.url, ch: entry.ch, title: entry.title, by: entry.by, createdAt: entry.createdAt };
+}
+
 function read(chId, slug) {
   var chapterId = mbTrim(chId);
   slug = mbTrim(slug || "");
@@ -213,14 +242,8 @@ function read(chId, slug) {
       if (chapters[j].chId === chapterId) {
         out.ch = chapters[j].ch;
         if (chapters[j].title) out.title = chapters[j].title;
-        if (j + 1 < chapters.length) {
-          var pv = chapters[j + 1];
-          out.prev = { chId: pv.chId, url: pv.url, ch: pv.ch, title: pv.title, by: pv.by, createdAt: pv.createdAt };
-        }
-        if (j - 1 >= 0) {
-          var nx = chapters[j - 1];
-          out.next = { chId: nx.chId, url: nx.url, ch: nx.ch, title: nx.title, by: nx.by, createdAt: nx.createdAt };
-        }
+        out.prev = mbToReadNav(mbFindNeighbor(chapters, j, 1));
+        out.next = mbToReadNav(mbFindNeighbor(chapters, j, -1));
         break;
       }
     }
