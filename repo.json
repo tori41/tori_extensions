@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-13T07:15:35.542244+00:00",
-  "count": 105,
+  "updatedAt": "2026-12-13T07:40:22.632455+00:00",
+  "count": 106,
   "plugins": [
     {
       "id": "anikoto",
@@ -1825,6 +1825,23 @@
       "manifest": "extensions/tv/primevideo/manifest.json"
     },
     {
+      "id": "rogmovies",
+      "type": "tv",
+      "name": "Rogmovies",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://rogmovies.autos",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch"
+      ],
+      "entry": "extensions/tv/rogmovies/plugin.js",
+      "icon": "extensions/tv/rogmovies/icon.webp",
+      "manifest": "extensions/tv/rogmovies/manifest.json"
+    },
+    {
       "id": "torrentio",
       "type": "tv",
       "name": "Torrentio",
@@ -1863,8 +1880,8 @@
       "type": "tv",
       "name": "VegaMovies",
       "lang": "en",
-      "version": "1.0.0",
-      "baseUrl": "https://vegamovies.latino",
+      "version": "1.1.0",
+      "baseUrl": "https://vegamovies.lease",
       "capabilities": [
         "latest",
         "search",

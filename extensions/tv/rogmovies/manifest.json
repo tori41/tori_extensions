@@ -1,0 +1,17 @@
+{
+  "id": "rogmovies",
+  "name": "Rogmovies",
+  "type": "tv",
+  "lang": "en",
+  "version": "1.0.0",
+  "minHostVersion": 2,
+  "baseUrl": "https://rogmovies.autos",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": [
+    "latest",
+    "search",
+    "info",
+    "watch"
+  ]
+}
