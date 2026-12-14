@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-14T09:20:53.926496+00:00",
-  "count": 107,
+  "updatedAt": "2026-12-14T09:41:37.214934+00:00",
+  "count": 108,
   "plugins": [
     {
       "id": "anikoto",
@@ -762,6 +762,25 @@
       "entry": "extensions/hentai/hanime1/plugin.js",
       "icon": "extensions/hentai/hanime1/icon.webp",
       "manifest": "extensions/hentai/hanime1/manifest.json"
+    },
+    {
+      "id": "hanimu",
+      "type": "hentai",
+      "name": "Hanimu",
+      "lang": "en",
+      "version": "1.0.1",
+      "baseUrl": "https://hanimu.tv",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "watch",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/hentai/hanimu/plugin.js",
+      "icon": "extensions/hentai/hanimu/icon.webp",
+      "manifest": "extensions/hentai/hanimu/manifest.json"
     },
     {
       "id": "hentai0",

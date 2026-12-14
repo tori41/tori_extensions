@@ -1,0 +1,12 @@
+{
+  "id": "hanimu",
+  "name": "Hanimu",
+  "type": "hentai",
+  "lang": "en",
+  "version": "1.0.1",
+  "minHostVersion": 2,
+  "baseUrl": "https://hanimu.tv",
+  "entry": "plugin.js",
+  "icon": "icon.webp",
+  "capabilities": ["latest", "search", "info", "watch", "filter", "filterValues"]
+}
