@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-13T15:45:37.229352+00:00",
-  "count": 106,
+  "updatedAt": "2026-12-14T09:20:53.926496+00:00",
+  "count": 107,
   "plugins": [
     {
       "id": "anikoto",
@@ -995,13 +995,15 @@
       "type": "manga",
       "name": "All Manga",
       "lang": "en",
-      "version": "1.0.0",
-      "baseUrl": "https://allmanga.to",
+      "version": "1.2.1",
+      "baseUrl": "https://mkissa.to",
       "capabilities": [
         "latest",
         "search",
         "info",
-        "read"
+        "read",
+        "filter",
+        "filterValues"
       ],
       "entry": "extensions/manga/allmanga/plugin.js",
       "icon": "extensions/manga/allmanga/icon.webp",
@@ -1304,6 +1306,26 @@
       "entry": "extensions/manga/readcomiconline/plugin.js",
       "icon": "extensions/manga/readcomiconline/icon.webp",
       "manifest": "extensions/manga/readcomiconline/manifest.json"
+    },
+    {
+      "id": "toonkotsu",
+      "type": "manga",
+      "name": "Toonkotsu",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://toonkotsu.com",
+      "capabilities": [
+        "latest",
+        "search",
+        "info",
+        "read",
+        "chapters",
+        "filter",
+        "filterValues"
+      ],
+      "entry": "extensions/manga/toonkotsu/plugin.js",
+      "icon": "extensions/manga/toonkotsu/icon.webp",
+      "manifest": "extensions/manga/toonkotsu/manifest.json"
     },
     {
       "id": "xcomic",

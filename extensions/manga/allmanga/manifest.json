@@ -3,10 +3,17 @@
   "name": "All Manga",
   "type": "manga",
   "lang": "en",
-  "version": "1.0.0",
+  "version": "1.2.1",
   "minHostVersion": 1,
-  "baseUrl": "https://allmanga.to",
+  "baseUrl": "https://mkissa.to",
   "entry": "plugin.js",
   "icon": "icon.webp",
-  "capabilities": ["latest", "search", "info", "read"]
+  "capabilities": [
+    "latest",
+    "search",
+    "info",
+    "read",
+    "filter",
+    "filterValues"
+  ]
 }
