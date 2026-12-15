@@ -18,7 +18,9 @@ var MM_FALLBACKS = [
 ];
 
 var MM_UA = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
-var MM_VIDOUT_RAW = "https://raw.githubusercontent.com/Watchout2025/api/refs/heads/main";
+// jsDelivr GitHub mirror: raw.githubusercontent.com stalls ~21s via the
+// Go host transport (curl/node: 0.4s), jsDelivr serves identical files fast.
+var MM_VIDOUT_RAW = "https://cdn.jsdelivr.net/gh/Watchout2025/api@main";
 var MM_BINGR_SERVERS = [
   { id: "s40", name: "Aphelion" },
   { id: "s70", name: "Polaris" },
@@ -703,9 +705,21 @@ function mmQualityOf(label, fallback) {
   return fallback || "HD";
 }
 
+function mmProxyOrigin(referer) {
+  var r = String(referer || "");
+  if (r.indexOf("vidbolt.xyz") >= 0 || r.indexOf("bingr.one") >= 0 || r.indexOf("bingr.st") >= 0 || r.indexOf("filmu.in") >= 0 || r.indexOf("vidly.pro") >= 0) {
+    var m = r.match(/^[a-z]+:\/\/[^\/]+/i);
+    return m ? m[0] : "";
+  }
+  return "";
+}
+
 function mmWrapM3U8(url, referer) {
   try {
-    var p = proxy.m3u8(url, { referer: referer });
+    var opts = { referer: referer };
+    var org = mmProxyOrigin(referer);
+    if (org !== "") opts.origin = org;
+    var p = proxy.m3u8(url, opts);
     if (p) return p;
   } catch (e) {}
   return url;
@@ -713,7 +727,10 @@ function mmWrapM3U8(url, referer) {
 
 function mmWrapMedia(url, referer) {
   try {
-    var p = proxy.media(url, { referer: referer });
+    var opts = { referer: referer };
+    var org = mmProxyOrigin(referer);
+    if (org !== "") opts.origin = org;
+    var p = proxy.media(url, opts);
     if (p) return p;
   } catch (e) {}
   return url;
@@ -723,6 +740,11 @@ function mmAddStream(ctx, url, name, quality, type, referer) {
   if (!url || url.indexOf("http") !== 0) return;
   if (ctx.seen[url]) return;
   ctx.seen[url] = true;
+  // Correct type by URL extension: e.g. Vidrift Orion "mp4" links are often
+  // master.m3u8 — wrapping those via media-proxy as progressive mp4 breaks
+  // playback in clients that key off the type field.
+  if (/\.m3u8(\?|$)/i.test(url)) type = "m3u8";
+  else if (/\.mp4(\?|$)/i.test(url)) type = "mp4";
   var finalUrl = url;
   if (type === "m3u8" && referer) finalUrl = mmWrapM3U8(url, referer);
   if (type === "mp4" && referer) finalUrl = mmWrapMedia(url, referer);
@@ -752,6 +774,417 @@ function mmBudget(ctx) {
   } catch (e) {
     return true;
   }
+}
+
+// ---- pure-JS AES-128-CBC decrypt (ApiV1 mirror hosts) ----
+// S-boxes generated via GF(2^8) log/exp tables (generator 3) to avoid
+// hand-typed tables. Key/IV are raw ASCII strings (16 bytes each).
+function mmGfMul(a, b) {
+  var r = 0;
+  while (b) {
+    if (b & 1) r ^= a;
+    var hi = a & 0x80;
+    a = (a << 1) & 255;
+    if (hi) a ^= 0x1b;
+    b >>= 1;
+  }
+  return r;
+}
+
+function mmAesInitTables() {
+  if (mmAesInitTables.done) return;
+  mmAesInitTables.done = true;
+  var exp = new Array(512), log = new Array(256);
+  var x = 1;
+  for (var i = 0; i < 255; i++) {
+    exp[i] = x;
+    log[x] = i;
+    x = mmGfMul(x, 3);
+  }
+  for (var j = 255; j < 512; j++) exp[j] = exp[j - 255];
+  var sbox = new Array(256), invSbox = new Array(256);
+  function rotl8(v, n) {
+    return ((v << n) | (v >> (8 - n))) & 255;
+  }
+  for (var k = 0; k < 256; k++) {
+    var inv = k === 0 ? 0 : exp[255 - log[k]];
+    var s = (inv ^ rotl8(inv, 1) ^ rotl8(inv, 2) ^ rotl8(inv, 3) ^ rotl8(inv, 4) ^ 0x63) & 255;
+    sbox[k] = s;
+    invSbox[s] = k;
+  }
+  mmAesInitTables.sbox = sbox;
+  mmAesInitTables.invSbox = invSbox;
+}
+
+function mmAesExpandKey(keyBytes) {
+  // AES-128: 44 words (176 bytes) of round key material.
+  var w = keyBytes.slice(0, 16);
+  var rcon = [0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1b, 0x36];
+  var sb = mmAesInitTables.sbox;
+  for (var i = 16; i < 176; i += 4) {
+    var t0 = w[i - 4], t1 = w[i - 3], t2 = w[i - 2], t3 = w[i - 1];
+    if (i % 16 === 0) {
+      var u0 = sb[t1] ^ rcon[(i / 16) - 1];
+      var u1 = sb[t2];
+      var u2 = sb[t3];
+      var u3 = sb[t0];
+      t0 = u0; t1 = u1; t2 = u2; t3 = u3;
+    }
+    w.push((w[i - 16] ^ t0) & 255, (w[i - 15] ^ t1) & 255, (w[i - 14] ^ t2) & 255, (w[i - 13] ^ t3) & 255);
+  }
+  return w;
+}
+
+function mmAesDecryptBlock(block, w) {
+  var sb = mmAesInitTables.sbox, isb = mmAesInitTables.invSbox;
+  var s = block.slice(0, 16);
+  function addKey(round) {
+    for (var i = 0; i < 16; i++) s[i] ^= w[round * 16 + i];
+  }
+  function invShiftRows() {
+    var t = s.slice(0);
+    for (var r = 0; r < 4; r++) {
+      for (var c = 0; c < 4; c++) {
+        // byte at (row r, col c) moves to col (c - r) mod 4 under InvShiftRows
+        s[r + 4 * c] = t[r + 4 * ((c - r + 4) % 4)];
+      }
+    }
+  }
+  function invSub() {
+    for (var i = 0; i < 16; i++) s[i] = isb[s[i]];
+  }
+  function invMix() {
+    for (var c = 0; c < 4; c++) {
+      var i0 = 4 * c;
+      var a0 = s[i0], a1 = s[i0 + 1], a2 = s[i0 + 2], a3 = s[i0 + 3];
+      s[i0] = mmGfMul(a0, 14) ^ mmGfMul(a1, 11) ^ mmGfMul(a2, 13) ^ mmGfMul(a3, 9);
+      s[i0 + 1] = mmGfMul(a0, 9) ^ mmGfMul(a1, 14) ^ mmGfMul(a2, 11) ^ mmGfMul(a3, 13);
+      s[i0 + 2] = mmGfMul(a0, 13) ^ mmGfMul(a1, 9) ^ mmGfMul(a2, 14) ^ mmGfMul(a3, 11);
+      s[i0 + 3] = mmGfMul(a0, 11) ^ mmGfMul(a1, 13) ^ mmGfMul(a2, 9) ^ mmGfMul(a3, 14);
+    }
+  }
+  addKey(10);
+  for (var round = 9; round >= 1; round--) {
+    invShiftRows();
+    invSub();
+    addKey(round);
+    invMix();
+  }
+  invShiftRows();
+  invSub();
+  addKey(0);
+  return s;
+}
+
+function mmAesCbcDecrypt(hex, keyStr, ivStr) {
+  try {
+    mmAesInitTables();
+    var clean = String(hex || "").replace(/\s+/g, "");
+    if (clean.length === 0 || clean.length % 32 !== 0) return "";
+    var data = [];
+    for (var i = 0; i < clean.length; i += 2) {
+      var b = parseInt(clean.substr(i, 2), 16);
+      if (isNaN(b)) return "";
+      data.push(b);
+    }
+    var key = String(keyStr || "").split("").map(function (c) { return c.charCodeAt(0) & 255; });
+    var iv = String(ivStr || "").split("").map(function (c) { return c.charCodeAt(0) & 255; });
+    if (key.length !== 16 || iv.length !== 16) return "";
+    var w = mmAesExpandKey(key);
+    var out = [];
+    var prev = iv.slice(0);
+    for (var off = 0; off < data.length; off += 16) {
+      var blk = data.slice(off, off + 16);
+      var dec = mmAesDecryptBlock(blk, w);
+      for (var j = 0; j < 16; j++) out.push(dec[j] ^ prev[j]);
+      prev = blk;
+    }
+    // PKCS7 unpad
+    var pad = out[out.length - 1];
+    if (pad < 1 || pad > 16 || pad > out.length) return "";
+    for (var p = out.length - pad; p < out.length; p++) {
+      if (out[p] !== pad) return "";
+    }
+    out = out.slice(0, out.length - pad);
+    var str = "";
+    for (var q = 0; q < out.length; q++) str += String.fromCharCode(out[q]);
+    return str;
+  } catch (e) {
+    return "";
+  }
+}
+
+var MM_APIV1_HOSTS = {
+  "multimovies.rpmhub.site": "RPM Share",
+  "multimovies.embedseek.xyz": "Seek Streaming",
+  "multimovies.p2pplay.pro": "Stream P2P",
+  "server1.uns.bio": "Upn Share"
+};
+var MM_APIV1_KEY = "kiemtienmua911ca";
+var MM_APIV1_IV = "1234567890oiuytr";
+var MM_XVID_HOSTS = ["hanerix.com", "morencius.com", "vibuxer.com", "n1mwq.org", "minochinos.com", "multimoviesshg.com"];
+
+function mmHostOf(url) {
+  var m = String(url || "").match(/^([a-z]+:\/\/[^\/]+)/i);
+  return m ? m[1].replace(/^([a-z]+:\/\/)/i, "").toLowerCase() : "";
+}
+
+function mmJoinUrl(base, rel) {
+  var b = String(base || "").replace(/\/+$/, "");
+  var r = String(rel || "");
+  if (r.indexOf("http") === 0) return r;
+  if (r.charAt(0) === "/") r = r.substring(1);
+  return b + "/" + r;
+}
+
+function mmB64UrlDecode(s) {
+  var t = String(s || "").replace(/-/g, "+").replace(/_/g, "/");
+  while (t.length % 4 !== 0) t += "=";
+  try {
+    return utils.base64Decode(t);
+  } catch (e) {
+    return "";
+  }
+}
+
+function mmPostFormOnce(url, formStr, referer) {
+  var res = null;
+  try {
+    var headers = { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": MM_UA };
+    if (referer) headers.Referer = referer;
+    res = http.fetch(url, { method: "POST", body: formStr, headers: headers });
+  } catch (e) {
+    return "";
+  }
+  if (!res || res.status === 0 || res.status < 200 || res.status >= 300) return "";
+  return res.body || "";
+}
+
+function mmResolveApiV1(ctx, host, code, label) {
+  var videoHex = mmFetchOnce("https://" + host + "/api/v1/video?id=" + utils.encode(code) + "&w=1920&h=1080&r=https://rozgarlelo.modiplay.xyz", { Referer: "https://" + host + "/" });
+  if (!videoHex) return false;
+  var plain = mmAesCbcDecrypt(videoHex.trim(), MM_APIV1_KEY, MM_APIV1_IV);
+  if (!plain) return false;
+  var video = null;
+  try {
+    video = JSON.parse(plain);
+  } catch (e) {
+    return false;
+  }
+  if (!video) return false;
+  var added = false;
+  var cfNative = String(video.cfNative || "");
+  if (cfNative.indexOf("http") === 0) {
+    var qm = String(video.title || "").match(/(\d{3,4})p/);
+    mmAddStream(ctx, cfNative, mmStreamName(label, qm ? qm[1] + "p" : ""), qm ? qm[1] + "p" : "HD", "m3u8", "https://" + host + "/");
+    added = true;
+  }
+  var tiktok = String(video.hlsVideoTiktok || "");
+  if (tiktok !== "") {
+    var ttDomain = "", ttVersion = "";
+    try {
+      var cfg = JSON.parse(String(video.streamingConfig || "{}"));
+      var adj = ((cfg.adjust || {}).Tiktok) || {};
+      ttDomain = String(adj.domain || "");
+      ttVersion = String(((adj.params || {}).v) || "");
+    } catch (e) {}
+    var url = ttDomain !== ""
+      ? "https://" + host + "/hlsmod/" + ttDomain + tiktok + (ttVersion !== "" ? "?v=" + ttVersion : "")
+      : "https://" + host + tiktok;
+    mmAddStream(ctx, url, label + " Relay", "HD", "m3u8", "https://" + host + "/");
+    added = true;
+  }
+  return added;
+}
+
+function mmResolveVidara(ctx, pageUrl, label) {
+  var code = String(pageUrl || "").split("/").pop().split("?")[0];
+  if (code === "") return false;
+  var root = mmPostJson("https://vidara.to/api/stream", { filecode: code, device: "desktop", codecs: ["h264", "h265", "av1"] }, pageUrl, null);
+  if (!root) return false;
+  var url = String(root.streaming_url || "");
+  if (url.indexOf("http") !== 0) return false;
+  mmAddStream(ctx, url, label, "HD", "m3u8", pageUrl);
+  return true;
+}
+
+// Packed-JS (xvid-style) page: utils.unpack runs the Dean Edwards unpacker
+// host-side, then the same link extraction as upstream MMXvidStyle.
+function mmResolveXvidPage(ctx, pageUrl, label, refererPage) {
+  var host = mmHostOf(pageUrl);
+  var base = "https://" + host;
+  var html = mmFetchOnce(pageUrl, refererPage ? { Referer: refererPage, "User-Agent": MM_UA } : { "User-Agent": MM_UA });
+  if (!html) return false;
+  var text = html;
+  try {
+    if (typeof utils.unpack === "function") {
+      // utils.unpack executes the given script in a scratch VM capturing
+      // eval() — feeding it the whole HTML page fails immediately. Extract
+      // the packed eval(...) block first (mirrors Kotlin JsPacker).
+      var pIdx = text.indexOf("eval(function(p,a,c,k,e,d)");
+      if (pIdx >= 0) {
+        var seg = text.substring(pIdx);
+        var endIdx = seg.indexOf("</script>");
+        if (endIdx >= 0) seg = seg.substring(0, endIdx);
+        var unpacked = utils.unpack(seg);
+        if (unpacked) text = unpacked;
+      }
+    }
+  } catch (e) {}
+  var links = [];
+  var seenL = {};
+  function pushLink(u) {
+    u = mmDeEsc(String(u || ""));
+    if (u === "") return;
+    if (u.indexOf("http") !== 0) u = mmJoinUrl(base, u);
+    if (u.indexOf("http") !== 0 || seenL[u]) return;
+    seenL[u] = true;
+    links.push(u);
+  }
+  var re1 = /"(?:hls\d|file|mp4)"\s*:\s*"([^"]+)"/g;
+  var m1;
+  while ((m1 = re1.exec(text)) !== null) pushLink(m1[1]);
+  var found = mmScrapeM3U8(text);
+  for (var i = 0; i < found.length; i++) pushLink(found[i]);
+  for (var j = 0; j < links.length; j++) {
+    mmAddStream(ctx, links[j], label, "HD", "m3u8", base + "/");
+  }
+  return links.length > 0;
+}
+
+function mmShortFileLabel(filename) {
+  var cleaned = String(filename || "")
+    .replace(/\b(multi|ddp[\d.]*|atmos|h[ .]?265|hevc|x265|x264|avc|esub|hindi|web[ .-]?dl|webrip|hdrip|hdtc|hc)\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return cleaned.length > 26 ? cleaned.slice(0, 26).trim() + "..." : cleaned;
+}
+
+function mmFetchMirrors(ctx, slug, playerBase, apiBase) {
+  var apiHost = mmHostOf(apiBase);
+  var playerHost = mmHostOf(playerBase);
+  var form = "sid=" + utils.encode(slug) + "&UserFavSite=&currentDomain=" + utils.encode(JSON.stringify([apiHost, playerHost]));
+  var body = mmPostFormOnce(mmJoinUrl(playerBase, "embedhelper2.php"), form, playerBase + "/");
+  if (!body) return [];
+  var root = null;
+  try {
+    root = JSON.parse(body);
+  } catch (e) {
+    return [];
+  }
+  var sources = (root && root.sources) || {};
+  var codes = null;
+  try {
+    codes = JSON.parse(mmB64UrlDecode(String((root && root.mresult) || "")));
+  } catch (e) {
+    return [];
+  }
+  if (!codes) return [];
+  var out = [];
+  for (var k in codes) {
+    var src = sources[k] || {};
+    var siteUrl = mmDeEsc(String(src.siteUrl || ""));
+    var code = String(codes[k] || "");
+    if (siteUrl === "" || code === "") continue;
+    out.push({ siteUrl: siteUrl, friendlyName: String(src.friendlyName || k), code: code });
+  }
+  return out;
+}
+
+function mmDispatchMirror(ctx, mirror, label, playerBase) {
+  var pageUrl = mmJoinUrl(mirror.siteUrl, mirror.code);
+  if (pageUrl.indexOf("http") !== 0) pageUrl = String(mirror.siteUrl || "") + mirror.code;
+  var host = mmHostOf(pageUrl);
+  var codeOnly = String(mirror.code || "");
+  if (MM_APIV1_HOSTS[host]) {
+    return mmResolveApiV1(ctx, host, codeOnly, label + " " + MM_APIV1_HOSTS[host]);
+  }
+  if (host === "bysetayico.com") {
+    try {
+      log.info("multimovies: filemoon/byse skipped (ECDSA/PoW flow): " + pageUrl);
+    } catch (e) {}
+    return false;
+  }
+  if (host === "vidara.to") {
+    return mmResolveVidara(ctx, pageUrl, label + " " + mirror.friendlyName);
+  }
+  var isXvid = false;
+  for (var i = 0; i < MM_XVID_HOSTS.length; i++) {
+    if (MM_XVID_HOSTS[i] === host) { isXvid = true; break; }
+  }
+  // Packed/unpacked extraction covers xvid hosts and most generic mirrors.
+  return mmResolveXvidPage(ctx, pageUrl, label + " " + mirror.friendlyName, playerBase + "/");
+}
+
+// IQSmart-clone players (theneozen / iqsmartgames / filesforever): embed page
+// exposes FinalID/idType/myKey (+ api_url/player_base), file list API then
+// embedhelper2.php mirrors (see mmDispatchMirror terminals).
+function mmResolveIqClone(ctx, server) {
+  var label = server.name || "GD mirror";
+  var page = mmFetchOnce(String(server.url || ""), { Referer: mmBase() + "/", "User-Agent": MM_UA, Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" });
+  if (!page) return false;
+  function varVal(name) {
+    var m = page.match(new RegExp("let\\s+" + name + "\\s*=\\s*\"([^\"]*)\""));
+    return m ? m[1] : "";
+  }
+  var finalId = varVal("FinalID");
+  var idType = varVal("idType");
+  var key = varVal("myKey");
+  var apiBase = varVal("api_url").replace(/\/+$/, "");
+  var playerBase = varVal("player_base").replace(/\/+$/, "");
+  var srvHost = mmHostOf(String(server.url || ""));
+  if (apiBase === "") apiBase = "https://streams." + srvHost.replace(/^streams\./, "").replace(/^pro\./, "");
+  if (playerBase === "") playerBase = "https://pro." + srvHost.replace(/^streams\./, "").replace(/^pro\./, "");
+  var added = false;
+  function runMirrors(slug, fileLabel) {
+    if (!mmBudget(ctx)) return;
+    var mirrors = mmFetchMirrors(ctx, slug, playerBase, apiBase);
+    for (var i = 0; i < mirrors.length; i++) {
+      if (!mmBudget(ctx)) break;
+      try {
+        if (mmDispatchMirror(ctx, mirrors[i], label + " " + fileLabel, playerBase)) added = true;
+      } catch (e) {
+        try {
+          log.info("multimovies: mirror failed " + mirrors[i].friendlyName + ": " + (e && e.message ? e.message : e));
+        } catch (e2) {}
+      }
+    }
+  }
+  if (finalId !== "" && key !== "") {
+    var season = varVal("season");
+    var epname = varVal("epname");
+    var apiPath;
+    if (season !== "" && epname !== "") {
+      apiPath = apiBase + "/myseriesapi?" + idType + "=" + utils.encode(finalId) + "&season=" + season + "&epname=" + utils.encode(epname) + "&key=" + key;
+    } else {
+      apiPath = apiBase + "/mymovieapi?" + idType + "=" + utils.encode(finalId) + "&key=" + key;
+    }
+    var filesBody = mmFetchOnce(apiPath, { Referer: apiBase + "/", "User-Agent": MM_UA });
+    var data = [];
+    try {
+      data = (JSON.parse(filesBody).data) || [];
+    } catch (e) {
+      data = [];
+    }
+    for (var fi = 0; fi < data.length; fi++) {
+      if (!mmBudget(ctx)) break;
+      var f = data[fi] || {};
+      var slug2 = String(f.fileslug || "");
+      if (slug2 === "") continue;
+      var fl = mmShortFileLabel(String(f.filename || ""));
+      if (fl === "") fl = "File " + (fi + 1);
+      runMirrors(slug2, fl);
+    }
+    return added;
+  }
+  // filesforever-style: sid directly from page (gdmrfid / FinalID / URL code)
+  var sid = "";
+  var gm = page.match(/id="gdmrfid"\s+value="([^"]+)"/);
+  if (gm) sid = gm[1];
+  if (sid === "" && finalId !== "") sid = finalId;
+  if (sid === "") sid = String(server.url || "").replace(/\/+$/, "").split("/").pop();
+  if (sid !== "") runMirrors(sid, sid);
+  return added;
 }
 
 function mmScrapeM3U8(html) {
@@ -800,7 +1233,17 @@ function mmResolveVidout(ctx, server, tmdb, isTv, season, episode) {
       mmAddStream(ctx, u, mmStreamName(label, "Vidout"), "HD", "m3u8", "https://vidout.pages.dev/");
       added = true;
     }
-    var subs = mmFetchOnceJson(MM_VIDOUT_RAW + "/sub/movie/" + tmdb + "/subtitles.json", "https://vidout.pages.dev/");
+    var subs = null;
+    try {
+      // Second GitHub fetch is a bonus (subtitles only): skip it when the
+      // first fetch already ate most of the budget — raw.githubusercontent
+      // is occasionally very slow from the Go transport.
+      subs = (Date.now() - ctx.t0 < 9000)
+        ? mmFetchOnceJson(MM_VIDOUT_RAW + "/sub/movie/" + tmdb + "/subtitles.json", "https://vidout.pages.dev/")
+        : null;
+    } catch (e) {
+      subs = null;
+    }
     if (subs && subs.subtitles) {
       for (var lang in subs.subtitles) {
         mmAddSub(ctx, String(subs.subtitles[lang] || ""), lang, lang);
@@ -835,7 +1278,15 @@ function mmResolveVidsync(ctx, server, tmdb) {
 function mmResolveVidrift(ctx, server) {
   var embedUrl = String(server.url || "");
   var label = server.name || "Vidrift";
-  var html = mmFetchOnce(embedUrl, { Referer: mmBase() + "/" });
+  var html = mmFetchOnce(embedUrl, {
+    Referer: mmBase() + "/",
+    "User-Agent": MM_UA,
+    Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Sec-Fetch-Dest": "iframe",
+    "Sec-Fetch-Mode": "navigate",
+    "Sec-Fetch-Site": "cross-site"
+  });
   if (!html) return false;
   var raw = mmExtractBraced(html, "embedMeta");
   if (raw === "") return false;
@@ -894,7 +1345,7 @@ function mmResolveBingr(ctx, server, tmdb, isTv, season, episode, title, year) {
     for (var i = 0; i < sources.length; i++) {
       var u = String(sources[i].url || "");
       if (u.indexOf("http") !== 0) continue;
-      mmAddStream(ctx, u, label + " " + srvName + " " + (sources[i].quality || "HD"), String(sources[i].quality || "HD"), "m3u8", "https://bingr.one/");
+      mmAddStream(ctx, u, label + " " + srvName + " " + (sources[i].quality || "HD"), String(sources[i].quality || "HD"), "m3u8", "https://bingr.st/");
       added = true;
     }
     var subs = (root && root.subtitles) || [];
@@ -905,16 +1356,17 @@ function mmResolveBingr(ctx, server, tmdb, isTv, season, episode, title, year) {
     }
   }
   for (var k = 0; k < MM_BINGR_SERVERS.length; k++) {
+    if (!mmBudget(ctx)) break;
     var srv = MM_BINGR_SERVERS[k];
     var root = null;
     if (srv.id === "s40" && isTv && season && episode) {
-      root = mmFetchOnceJson("https://api.bingr.one/stream/aphelion-tv/" + tmdb + "/" + season + "/" + episode, "https://bingr.one/");
+      root = mmFetchOnceJson("https://api.bingr.one/api/stream/aphelion-tv/" + tmdb + "/" + season + "/" + episode, "https://bingr.st/");
     } else {
       var q = { title: title };
       if (year) q.year = year;
       if (isTv && season) q.season = season;
       if (isTv && episode) q.episode = episode;
-      root = mmPostJson("https://api.bingr.one/stream", { srv: srv.id, t: isTv ? "tv" : "movie", id: tmdb, query: q }, "https://bingr.one/", { Origin: "https://bingr.one" });
+      root = mmPostJson("https://api.bingr.one/api/stream", { srv: srv.id, t: isTv ? "tv" : "movie", id: tmdb, query: q }, "https://bingr.st/", { Origin: "https://bingr.st" });
     }
     if (root) emit(root, srv.name);
   }
@@ -976,7 +1428,14 @@ function mmVidboltFetch(path) {
   var res = null;
   try {
     res = http.fetch("https://vidbolt.xyz/api/resolve?" + path, {
-      headers: { Accept: "application/json, text/plain, */*", Referer: "https://vidbolt.xyz/" }
+      headers: {
+        Accept: "application/json, text/plain, */*",
+        Referer: "https://vidbolt.xyz/",
+        "User-Agent": MM_UA,
+        "Sec-Fetch-Dest": "empty",
+        "Sec-Fetch-Mode": "cors",
+        "Sec-Fetch-Site": "same-origin"
+      }
     });
   } catch (e) {
     return null;
@@ -1007,7 +1466,7 @@ function mmResolveVidbolt(ctx, server, tmdb, isTv, season, episode) {
       if (u.indexOf("http") !== 0) continue;
       var lang = String(sources[i].language || "");
       var tag = (lang !== "" && lang.toLowerCase() !== "original") ? " " + lang : "";
-      var kind = String(sources[i].kind || "") === "mp4" ? "mp4" : "m3u8";
+      var kind = /\.m3u8(\?|$)/i.test(u) ? "m3u8" : (String(sources[i].kind || "") === "mp4" || /\.mp4(\?|$)/i.test(u) ? "mp4" : "m3u8");
       mmAddStream(ctx, u, mmStreamName(label, "Vidbolt " + srvName + " " + (sources[i].quality || "HD") + tag), String(sources[i].quality || "HD"), kind, "https://vidbolt.xyz/");
       any = true;
     }
@@ -1023,6 +1482,7 @@ function mmResolveVidbolt(ctx, server, tmdb, isTv, season, episode) {
   if (emit(first, first && first.server ? String(first.server) : "Default")) added = true;
   var misses = 0;
   for (var k = 0; k < MM_VIDBOLT_SERVERS.length; k++) {
+    if (!mmBudget(ctx)) break;
     var srv = MM_VIDBOLT_SERVERS[k];
     if (covered[srv]) continue;
     if (misses >= 2) break;
@@ -1082,7 +1542,7 @@ function watch(epId, slugParam) {
     if (qm) season = parseInt(qm[1], 10);
   }
   var pills = mmPills(html);
-  var ctx = { seen: {}, streams: [], subs: [], seenSubs: {}, mid: [], slow: [], unknown: [], t0: wStart };
+  var ctx = { seen: {}, streams: [], subs: [], seenSubs: {}, mid: [], iq: [], slow: [], unknown: [], t0: wStart };
   for (var i = 0; i < servers.length; i++) {
     var srv = servers[i];
     var host = "";
@@ -1100,10 +1560,8 @@ function watch(epId, slugParam) {
         } catch (e) {}
         continue;
       }
-      if (host.indexOf("iqsmartgames.com") >= 0 || host.indexOf("filesforever.link") >= 0) {
-        try {
-          log.info("multimovies: iqsmart/filesforever skipped (no host bridge): " + srv.url);
-        } catch (e) {}
+      if (host.indexOf("iqsmartgames.com") >= 0 || host.indexOf("filesforever.link") >= 0 || host.indexOf("theneozen.com") >= 0) {
+        ctx.iq.push(srv);
         continue;
       }
       if (host.indexOf("bysetayico.com") >= 0 || host.indexOf("byse") >= 0) {
@@ -1130,10 +1588,10 @@ function watch(epId, slugParam) {
       } catch (e2) {}
     }
   }
-  // Phase 2 (only when nothing found yet): vidout/vidsync/filmu first,
-  // then unknown-server generic scrape, then bingr/vidbolt. Stop at the
-  // first resolver that yields a stream.
-  if (ctx.streams.length === 0 && mmBudget(ctx)) {
+  // Aggregate ALL resolvers (upstream Kotlin runs every server too): phases
+  // run unconditionally, each gated by the 12s budget, stopping only when
+  // time runs out — never at first success.
+  if (mmBudget(ctx)) {
     for (var m = 0; m < ctx.mid.length; m++) {
       if (!mmBudget(ctx)) break;
       var msrv = ctx.mid[m];
@@ -1153,10 +1611,21 @@ function watch(epId, slugParam) {
           log.info("multimovies: server failed " + msrv.name + ": " + (e && e.message ? e.message : e));
         } catch (e2) {}
       }
-      if (ctx.streams.length > 0) break;
     }
   }
-  if (ctx.streams.length === 0 && mmBudget(ctx)) {
+  if (mmBudget(ctx)) {
+    for (var q = 0; q < ctx.iq.length; q++) {
+      if (!mmBudget(ctx)) break;
+      try {
+        mmResolveIqClone(ctx, ctx.iq[q]);
+      } catch (e) {
+        try {
+          log.info("multimovies: iq-clone server failed " + ctx.iq[q].name + ": " + (e && e.message ? e.message : e));
+        } catch (e2) {}
+      }
+    }
+  }
+  if (mmBudget(ctx)) {
     for (var g = 0; g < ctx.unknown.length; g++) {
       if (!mmBudget(ctx)) break;
       var gsrv = ctx.unknown[g];
@@ -1166,10 +1635,9 @@ function watch(epId, slugParam) {
           mmAddStream(ctx, found[f], gsrv.name || "Server", "HD", "m3u8", String(gsrv.url || ""));
         }
       } catch (e) {}
-      if (ctx.streams.length > 0) break;
     }
   }
-  if (ctx.streams.length === 0 && mmBudget(ctx)) {
+  if (mmBudget(ctx)) {
     for (var d = 0; d < ctx.slow.length; d++) {
       if (!mmBudget(ctx)) break;
       var dsrv = ctx.slow[d];
@@ -1188,7 +1656,6 @@ function watch(epId, slugParam) {
           log.info("multimovies: slow server failed " + dsrv.name + ": " + (e && e.message ? e.message : e));
         } catch (e2) {}
       }
-      if (ctx.streams.length > 0) break;
     }
   }
   data.streams = ctx.streams;
